@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-edupath}
+      POSTGRES_USER: ${POSTGRES_USER:-edupath}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edupath}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edupath} -d ${POSTGRES_DB:-edupath}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-02-07T23-21-09Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-edupath}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-edupath}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-edupath}
+      APP_JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-key-change-before-deploying-123456}
+      APP_ENCRYPTION_SECRET: ${APP_ENCRYPTION_SECRET:-local-development-encryption-key-change-before-deploying}
+      APP_MINIO_ENDPOINT: http://minio:9000
+      APP_MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      APP_MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      APP_MINIO_BUCKET: edupath-documents
+      SPRING_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  minio_data:

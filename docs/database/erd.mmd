@@ -1,0 +1,121 @@
+erDiagram
+    USERS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        VARCHAR email UK "VARCHAR(255) NOT NULL"
+        VARCHAR password_hash "VARCHAR(255) NOT NULL"
+        VARCHAR full_name "VARCHAR(150) NOT NULL"
+        VARCHAR preferred_ai_provider "VARCHAR(30) NOT NULL DEFAULT OLLAMA"
+        VARCHAR ollama_model "VARCHAR(100) NOT NULL DEFAULT qwen3:8b"
+        VARCHAR cloud_base_url "VARCHAR(255)"
+        VARCHAR cloud_api_key "VARCHAR(512)"
+        VARCHAR cloud_model "VARCHAR(100) DEFAULT gemini-2.5-flash"
+        INT current_streak "NOT NULL DEFAULT 0"
+        INT total_xp "NOT NULL DEFAULT 0"
+        DATE last_study_date
+        TIMESTAMPTZ created_at "TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    COURSES {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID owner_id FK "NOT NULL"
+        VARCHAR title "VARCHAR(200) NOT NULL"
+        VARCHAR course_code "VARCHAR(50)"
+        TEXT description
+        BOOLEAN is_public "NOT NULL DEFAULT FALSE"
+        TIMESTAMPTZ created_at "TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    UNITS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID course_id FK "NOT NULL"
+        VARCHAR title "VARCHAR(255) NOT NULL"
+        TEXT description
+        INT order_index UK "NOT NULL; UNIQUE(course_id, order_index)"
+    }
+
+    DOCUMENTS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID course_id FK "NOT NULL"
+        UUID target_unit_id FK "NULL"
+        VARCHAR ingestion_mode "VARCHAR(30) NOT NULL DEFAULT APPEND_NEW_UNITS"
+        VARCHAR file_name "VARCHAR(255) NOT NULL"
+        VARCHAR file_url "VARCHAR(500) NOT NULL"
+        VARCHAR file_type "VARCHAR(30) NOT NULL"
+        VARCHAR parse_status "VARCHAR(30) NOT NULL DEFAULT PENDING"
+        TEXT error_message
+        TEXT extracted_markdown
+        TIMESTAMPTZ created_at "TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    LESSON_NODES {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID unit_id FK "NOT NULL"
+        UUID prerequisite_node_id FK "NULL"
+        VARCHAR title "VARCHAR(255) NOT NULL"
+        TEXT summary_markdown "NOT NULL"
+        INT order_index UK "NOT NULL; UNIQUE(unit_id, order_index)"
+        BOOLEAN is_boss_node "NOT NULL DEFAULT FALSE"
+    }
+
+    QUESTIONS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID node_id FK "NOT NULL"
+        VARCHAR question_type "VARCHAR(30) NOT NULL"
+        INT difficulty_level "NOT NULL DEFAULT 1"
+        TEXT prompt_markdown "NOT NULL"
+        JSONB options_json
+        TEXT correct_answer "NOT NULL"
+        TEXT explanation_markdown
+    }
+
+    USER_NODE_PROGRESS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID user_id FK "NOT NULL"
+        UUID node_id FK "NOT NULL"
+        VARCHAR status "VARCHAR(30) NOT NULL DEFAULT LOCKED"
+        INT mastery_level "NOT NULL DEFAULT 0"
+        FLOAT ease_factor "NOT NULL DEFAULT 2.5"
+        INT interval_days "NOT NULL DEFAULT 0"
+        INT repetitions "NOT NULL DEFAULT 0"
+        TIMESTAMPTZ next_review_at
+    }
+
+    LEARNING_SESSIONS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID user_id FK "NOT NULL"
+        UUID node_id FK "NOT NULL"
+        INT hearts_remaining "NOT NULL DEFAULT 5"
+        INT xp_earned "NOT NULL DEFAULT 0"
+        VARCHAR status "VARCHAR(30) NOT NULL DEFAULT ACTIVE"
+        TIMESTAMPTZ started_at "TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP"
+        TIMESTAMPTZ completed_at
+    }
+
+    USER_QUESTION_ATTEMPTS {
+        UUID id PK "DEFAULT uuid_generate_v4()"
+        UUID session_id FK "NOT NULL"
+        UUID question_id FK "NOT NULL"
+        TEXT user_response "NOT NULL"
+        BOOLEAN is_passed "NOT NULL"
+        TEXT ai_feedback_correct
+        TEXT ai_feedback_missing
+        TIMESTAMPTZ attempted_at "TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    USERS ||--o{ COURSES : owns
+    COURSES ||--o{ UNITS : contains
+    COURSES ||--o{ DOCUMENTS : receives
+    UNITS o|--o{ DOCUMENTS : target_unit
+    UNITS ||--o{ LESSON_NODES : contains
+    LESSON_NODES o|--o{ LESSON_NODES : prerequisite
+    LESSON_NODES ||--o{ QUESTIONS : has
+    USERS ||--o{ USER_NODE_PROGRESS : tracks
+    LESSON_NODES ||--o{ USER_NODE_PROGRESS : progress_for
+    USERS ||--o{ LEARNING_SESSIONS : starts
+    LESSON_NODES ||--o{ LEARNING_SESSIONS : studies
+    LEARNING_SESSIONS ||--o{ USER_QUESTION_ATTEMPTS : records
+    QUESTIONS ||--o{ USER_QUESTION_ATTEMPTS : attempted
+
+%% PostgreSQL TIMESTAMPTZ abbreviates the exact SQL type TIMESTAMP WITH TIME ZONE.
+%% USER_NODE_PROGRESS has the composite UNIQUE(user_id, node_id) constraint.
+%% UNITS and LESSON_NODES have composite UNIQUE constraints on their parent ID and order_index.

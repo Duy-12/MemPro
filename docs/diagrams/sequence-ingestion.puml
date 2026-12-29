@@ -1,0 +1,70 @@
+@startuml
+title EduPath AI — luồng ingestion đích (Gói 2, chưa triển khai)
+
+actor "Sinh viên" as Student
+participant "Frontend" as Frontend
+participant "Documents API" as Api
+participant "SseNotificationService" as Sse
+database "PostgreSQL" as Db
+participant "MinIO Storage" as Minio
+participant "Async Ingestion Worker" as Worker
+participant "HybridDocumentParser\n(Tika + PDFBox)" as Parser
+participant "Vision Model\n(Ollama / Cloud)" as Vision
+participant "SkillTreeAiGenerator\n(Spring AI)" as Generator
+participant "Chat Model\n(Ollama / Cloud)" as ChatModel
+
+Student -> Frontend: Chọn file, course,\ningestion_mode và target_unit_id (nếu merge)
+Frontend -> Api: POST /api/v1/documents\nmultipart file + ingestion options
+Api -> Minio: Lưu file gốc
+Minio --> Api: object key
+Api -> Db: Tạo Document (QUEUED)
+Api -> Worker: Gửi document ID vào xử lý bất đồng bộ
+Api --> Frontend: 202 Accepted { documentId }
+
+Frontend -> Api: GET /api/v1/documents/{documentId}/stream
+Api --> Frontend: Mở SSE stream
+
+Worker -> Db: Đặt trạng thái PROCESSING
+Worker -> Sse: Publish progress: 10%
+Sse --> Frontend: SSE progress: 10%
+Worker -> Minio: Đọc file gốc
+Minio --> Worker: File stream
+Worker -> Parser: Trích xuất nội dung
+Parser -> Parser: Apache Tika đọc text và metadata
+
+alt Tài liệu PDF
+  Parser -> Parser: PDFBox duyệt từng trang,\nphát hiện ảnh / dấu hiệu lỗi font công thức
+  loop Mỗi trang cần Vision
+    Parser -> Parser: Render trang thành PNG
+    Parser -> Vision: Gửi ảnh, yêu cầu Markdown + LaTeX
+    Vision --> Parser: Nội dung trang đã nhận dạng
+  end
+else Không cần Vision
+  Parser --> Worker: Text/Markdown từ Tika
+end
+
+Parser --> Worker: Markdown đã trích xuất
+Worker -> Db: Lưu extracted_markdown, cập nhật progress
+Worker -> Sse: Publish progress: 45%
+Sse --> Frontend: SSE progress: 45%
+
+Worker -> Generator: Sinh Skill Tree\n(mode + target_unit_id + nội dung)
+Generator -> ChatModel: Prompt có cấu trúc / structured output
+ChatModel --> Generator: Unit, LessonNode, summary và Questions
+Generator -> Generator: Kiểm tra cấu trúc và nghiệp vụ
+
+alt APPEND_NEW_UNITS
+  Generator -> Db: Thêm Unit nối tiếp course hiện tại
+else MERGE_INTO_UNIT
+  Generator -> Db: Bổ sung node/câu hỏi vào target Unit
+end
+
+Worker -> Db: Đặt trạng thái COMPLETED
+Worker -> Sse: Publish progress: 100%, completed
+Sse --> Frontend: SSE progress: 100%, completed
+
+note over Frontend,ChatModel
+  Đây là luồng kiến trúc mục tiêu. Hiện tại chưa có Documents API,
+  worker bất đồng bộ, HybridDocumentParser, generator hoặc SSE endpoint.
+end note
+@enduml

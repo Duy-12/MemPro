@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Sinh viên" as Student
+actor "Nhà cung cấp AI\n(Ollama / Cloud API)" as AiProvider
+actor "MinIO" as ObjectStorage
+
+rectangle "EduPath AI — phạm vi chức năng đích" {
+  usecase "Đăng ký / đăng nhập" as UC_Auth
+  usecase "Quản lý môn học" as UC_Courses
+  usecase "Upload tài liệu" as UC_Upload
+  usecase "Chọn APPEND_NEW_UNITS /\nMERGE_INTO_UNIT" as UC_IngestionMode
+  usecase "Lưu file gốc" as UC_Store
+  usecase "Hybrid Parsing\n(Tika / PDFBox / Vision)" as UC_Parse
+  usecase "Sinh Skill Tree" as UC_Generate
+  usecase "Theo dõi tiến độ xử lý\nqua SSE" as UC_SSE
+  usecase "Xem Skill Tree" as UC_ViewTree
+  usecase "Kéo thả sắp xếp\nUnit / Lesson Node" as UC_Reorder
+  usecase "Học bài / trả lời câu hỏi" as UC_Study
+  usecase "Quản lý 5 trái tim" as UC_Hearts
+  usecase "Chấm câu Feynman\nvà phản hồi AI" as UC_Feynman
+  usecase "Cập nhật lịch ôn SM-2\nvà trạng thái nút nứt" as UC_Sm2
+  usecase "Cấu hình AI cá nhân" as UC_AiSettings
+}
+
+Student --> UC_Auth
+Student --> UC_Courses
+Student --> UC_Upload
+Student --> UC_SSE
+Student --> UC_ViewTree
+Student --> UC_Reorder
+Student --> UC_Study
+Student --> UC_AiSettings
+
+UC_Upload .> UC_Store : <<include>>
+UC_Upload .> UC_Parse : <<include>>
+UC_Upload .> UC_IngestionMode : <<include>>
+UC_Upload .> UC_SSE : <<include>>
+UC_Parse .> UC_Generate : <<include>>
+UC_Generate --> AiProvider
+UC_Parse --> AiProvider : khi cần Vision
+UC_Store --> ObjectStorage
+
+UC_Study .> UC_Hearts : <<include>>
+UC_Study .> UC_Feynman : <<extend>>\n(câu FEYNMAN_SHORT)
+UC_Study .> UC_Sm2 : <<extend>>\n(khi hoàn thành phiên)
+UC_AiSettings --> AiProvider
+
+note bottom of UC_Courses
+  Trạng thái code hiện tại: đã có API đăng ký/đăng nhập,
+  API cấu hình AI và hạ tầng MinIO. Các use case Course,
+  upload/parsing, Skill Tree, learning, Feynman và SM-2
+  là phạm vi thiết kế cho các gói tiếp theo, chưa có REST API.
+end note
+@enduml
