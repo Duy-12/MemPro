@@ -48,9 +48,9 @@ UC_Study .> UC_Sm2 : <<extend>>\n(khi hoàn thành phiên)
 UC_AiSettings --> AiProvider
 
 note bottom of UC_Courses
-  Trạng thái code hiện tại: đã có API đăng ký/đăng nhập,
-  API cấu hình AI và hạ tầng MinIO. Các use case Course,
-  upload/parsing, Skill Tree, learning, Feynman và SM-2
-  là phạm vi thiết kế cho các gói tiếp theo, chưa có REST API.
+  Đã triển khai: đăng ký/đăng nhập, cấu hình AI,
+  upload/parsing/generate/SSE.
+  Chưa triển khai: Course/Skill Tree API độc lập,
+  học 5 tim, Feynman grading và SM-2.
 end note
 @enduml

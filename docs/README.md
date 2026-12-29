@@ -1,6 +1,6 @@
 # EduPath AI — tài liệu thiết kế
 
-Tài liệu trong thư mục này mô tả kiến trúc, schema và các luồng chức năng của EduPath AI. Cần phân biệt phần **đã triển khai trong code hiện tại** với phần **thiết kế cho các gói tiếp theo**: Gói 1 hiện có nền tảng backend, JWT, cấu hình AI theo user và MinIO storage; các luồng Course, ingestion/SSE và Learning Engine chưa có REST API.
+Tài liệu trong thư mục này mô tả kiến trúc, schema và các luồng chức năng của EduPath AI. Gói 1 cung cấp nền tảng backend, JWT, cấu hình AI theo user và MinIO storage. Ingestion bất đồng bộ (upload, parsing, sinh skill tree và SSE) đã được triển khai; Course/Skill Tree API độc lập và Learning Engine vẫn thuộc các gói tiếp theo.
 
 ## Tài liệu
 
@@ -12,7 +12,7 @@ Tài liệu trong thư mục này mô tả kiến trúc, schema và các luồng
 ### Sơ đồ
 
 - [Use Case](diagrams/use-case.puml): phạm vi chức năng EduPath AI, bao gồm các chức năng đích và trạng thái triển khai.
-- [Sequence — ingestion](diagrams/sequence-ingestion.puml): luồng ingestion bất đồng bộ dự kiến cho Gói 2; chưa phải luồng đang chạy.
+- [Sequence — ingestion](diagrams/sequence-ingestion.puml): luồng upload, parsing, sinh skill tree và SSE đã triển khai.
 
 ### API
 

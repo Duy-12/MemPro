@@ -36,14 +36,14 @@ class AuthServiceTest {
     void registerNormalizesEmailAndStoresOnlyEncodedPassword() {
         when(userRepository.existsByEmail("student@example.com")).thenReturn(false);
         when(passwordEncoder.encode("secure-password")).thenReturn("encoded-password");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(jwtService.createToken(any(User.class))).thenReturn("signed-token");
 
         AuthResponse response = authService.register(
                 new RegisterRequest(" Student@Example.com ", "secure-password", "Student Name"));
 
         assertThat(response).isEqualTo(new AuthResponse("signed-token", "Bearer", "student@example.com"));
-        verify(userRepository).save(org.mockito.ArgumentMatchers.argThat(user ->
+        verify(userRepository).saveAndFlush(org.mockito.ArgumentMatchers.argThat(user ->
                 user.getEmail().equals("student@example.com")
                         && user.getPasswordHash().equals("encoded-password")
                         && user.getFullName().equals("Student Name")));
@@ -67,5 +67,26 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.login(
                 new AuthRequest("student@example.com", "wrong-password")))
                 .isInstanceOf(BadCredentialsException.class);
+    }
+
+    @Test
+    void registerMapsConcurrentDuplicateToConflict() {
+        when(userRepository.saveAndFlush(any(User.class))).thenThrow(
+                new org.springframework.dao.DataIntegrityViolationException("duplicate",
+                        new java.sql.SQLException("duplicate email", "23505")));
+        assertThatThrownBy(() -> authService.register(
+                new RegisterRequest("student@example.com", "secure-password", "Student")))
+                .isInstanceOf(EmailAlreadyExistsException.class);
+    }
+
+    @Test
+    void rejectsPasswordsExceedingBcryptByteLimitBeforeEncodingOrMatching() {
+        String password = "\u00e9".repeat(37);
+        assertThatThrownBy(() -> authService.register(
+                new RegisterRequest("student@example.com", password, "Student")))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        assertThatThrownBy(() -> authService.login(new AuthRequest("student@example.com", password)))
+                .isInstanceOf(BadCredentialsException.class);
+        org.mockito.Mockito.verifyNoInteractions(passwordEncoder, userRepository);
     }
 }

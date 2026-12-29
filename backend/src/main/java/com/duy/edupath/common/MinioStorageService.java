@@ -10,17 +10,22 @@ import java.io.InputStream;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MinioStorageService {
 
     private final MinioClient minioClient;
+    private final MinioClient presignClient;
     private final String bucket;
     private boolean bucketInitialized;
 
-    public MinioStorageService(MinioClient minioClient, @Value("${app.minio.bucket}") String bucket) {
+    public MinioStorageService(MinioClient minioClient,
+            @Qualifier("minioPresignClient") MinioClient presignClient,
+            @Value("${app.minio.bucket}") String bucket) {
         this.minioClient = minioClient;
+        this.presignClient = presignClient;
         this.bucket = bucket;
     }
 
@@ -44,7 +49,7 @@ public class MinioStorageService {
     }
 
     public String createDownloadUrl(String objectKey) throws Exception {
-        return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+        return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                 .method(Method.GET)
                 .bucket(bucket)
                 .object(objectKey)

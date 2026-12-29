@@ -1,6 +1,6 @@
 # EduPath AI — API specification
 
-Base path: `/api/v1`. Các endpoint dưới đây phản ánh controller và DTO hiện có trong backend. Chức năng ingestion, course/skill tree và learning được thiết kế nhưng **chưa có endpoint triển khai**.
+Base path: `/api/v1`. Các endpoint dưới đây phản ánh controller và DTO hiện có trong backend. Tính năng quản lý course/skill tree và learning engine chưa có endpoint; ingestion tài liệu đã được triển khai.
 
 ## Xác thực
 
@@ -24,6 +24,9 @@ Base path: `/api/v1`. Các endpoint dưới đây phản ánh controller và DTO
 | `GET` | `/auth/me` | Có | Trả email từ principal của JWT. |
 | `GET` | `/users/me/ai-settings` | Có | Đọc cấu hình AI của user hiện tại; không trả API key. |
 | `PUT` | `/users/me/ai-settings` | Có | Cập nhật cấu hình provider/model/API key của user hiện tại. |
+| `POST` | `/courses/{courseId}/documents` | Có | Upload tài liệu và bắt đầu xử lý bất đồng bộ. |
+| `GET` | `/documents/{documentId}` | Có | Lấy trạng thái xử lý tài liệu thuộc sở hữu của user. |
+| `GET` | `/documents/{documentId}/stream` | Có | Nhận tiến độ ingestion qua Server-Sent Events. |
 
 ### `GET /health`
 
@@ -47,7 +50,7 @@ Request:
 }
 ```
 
-Validation: email hợp lệ, tối đa 255 ký tự; mật khẩu 8–72 ký tự; `fullName` bắt buộc, tối đa 150 ký tự.
+Validation: email hợp lệ, tối đa 255 ký tự; mật khẩu 8–72 ký tự và tối đa 72 byte UTF-8 (giới hạn BCrypt); `fullName` bắt buộc, tối đa 150 ký tự.
 
 Response `200`:
 
@@ -123,9 +126,71 @@ Request mẫu để cấu hình OpenAI-compatible endpoint:
 
 `cloudBaseUrl` phải là URL HTTP(S); khi chọn `OPENAI_COMPATIBLE` phải có base URL, model và API key đã cấu hình. Khóa được mã hóa AES-GCM trước khi ghi vào `users.cloud_api_key`; response chỉ trả cờ `hasCloudApiKey`.
 
+Base URL có thể là origin (`https://api.example.com`, dùng `/v1/chat/completions`) hoặc API prefix (`https://api.example.com/v1`, `https://api.example.com/openai/v1beta`). Backend nối `/chat/completions` vào prefix đã cung cấp, không thêm `/v1` lần nữa.
+
 Để xóa khóa đã lưu, gửi `clearCloudApiKey: true`. Nếu đồng thời chọn `OPENAI_COMPATIBLE`, request bị từ chối vì provider yêu cầu API key.
 
 Response `200` có cùng shape với `GET /users/me/ai-settings`. Dữ liệu không hợp lệ trả `400 Bad Request`.
+
+### `POST /courses/{courseId}/documents`
+
+Yêu cầu Bearer JWT và `multipart/form-data`. Trường `file` là bắt buộc; `ingestionMode` mặc định là `APPEND_NEW_UNITS`. Các mode hợp lệ là `APPEND_NEW_UNITS` và `MERGE_INTO_UNIT`. Khi dùng `MERGE_INTO_UNIT`, phải truyền `targetUnitId` thuộc course được chỉ định; mode append không nhận `targetUnitId`.
+
+Các định dạng được hỗ trợ: PDF, DOCX, PPTX, PNG, JPEG, BMP, GIF và TIFF. Kích thước upload tối đa mặc định là 25 MB. PDF mặc định giới hạn 500 trang; nội dung trích xuất tối đa 1.000.000 ký tự. Các giới hạn này có thể cấu hình trong backend.
+
+Ví dụ request:
+
+```http
+POST /api/v1/courses/73fd5a27-36c7-45f8-92da-4507b912e921/documents?ingestionMode=MERGE_INTO_UNIT&targetUnitId=fb8336dc-bbb8-4a33-a732-c05c081ed038
+Authorization: Bearer <accessToken>
+Content-Type: multipart/form-data
+
+file=@lecture-notes.pdf
+```
+
+Response `202 Accepted`:
+
+```json
+{
+  "documentId": "39a41b43-2eb2-4f78-9a08-7f01d9447740",
+  "status": "PENDING",
+  "streamUrl": "/api/v1/documents/39a41b43-2eb2-4f78-9a08-7f01d9447740/stream"
+}
+```
+
+API kiểm tra quyền sở hữu course và sự phù hợp của Unit trước khi lưu file vào MinIO. Worker bất đồng bộ trích xuất nội dung, tạo Skill Tree rồi lưu kết quả cùng trạng thái document. `APPEND_NEW_UNITS` thêm Unit tiếp nối; `MERGE_INTO_UNIT` thêm lesson node hoặc câu hỏi vào Unit đã chọn. Lỗi xác thực dữ liệu trả `400`, tài nguyên không tồn tại/không thuộc user trả `404`, file vượt giới hạn trả `413`.
+
+Khi hàng đợi xử lý đầy, API trả `503 Service Unavailable` và đánh dấu tài liệu đã lưu là `FAILED`; tài liệu không bị giữ ở `PENDING` vô thời hạn.
+
+### `GET /documents/{documentId}`
+
+Yêu cầu Bearer JWT; chỉ chủ sở hữu course chứa tài liệu mới được truy cập.
+
+Response `200`:
+
+```json
+{
+  "documentId": "39a41b43-2eb2-4f78-9a08-7f01d9447740",
+  "status": "PROCESSING",
+  "fileName": "lecture-notes.pdf",
+  "fileType": "pdf",
+  "errorMessage": null,
+  "createdAt": "2025-03-08T10:15:30Z"
+}
+```
+
+`status` là `PENDING`, `PROCESSING`, `COMPLETED` hoặc `FAILED`. Khi thất bại, `errorMessage` chứa thông báo an toàn để người dùng kiểm tra tài liệu/cấu hình và upload lại; không trả nội dung lỗi thô từ nhà cung cấp AI hoặc storage.
+
+### `GET /documents/{documentId}/stream`
+
+Yêu cầu Bearer JWT; chỉ chủ sở hữu course chứa tài liệu mới được subscribe. Response dùng `text/event-stream`; event data là JSON:
+
+```text
+event: progress
+data: {"documentId":"39a41b43-2eb2-4f78-9a08-7f01d9447740","status":"PROCESSING","progress":45,"message":"Generating the Skill Tree."}
+```
+
+Event chưa kết thúc có tên `progress`; event kết thúc có tên `completed` hoặc `failed`, tiến độ `100`, sau đó stream đóng. Subscriber mới nhận trạng thái gần nhất trong worker hoặc trạng thái persisted nếu xử lý đã kết thúc/chưa phát sự kiện. SSE giữ kết nối tối đa 30 phút. Do `EventSource` trình duyệt không hỗ trợ header tùy chỉnh, client cần dùng fetch streaming hoặc cơ chế tương đương để gửi JWT; không đưa access token vào URL.
 
 ## Error responses
 
@@ -144,10 +209,5 @@ Validation lỗi trả `400`; thông tin đăng nhập sai trả `401`; email tr
 
 ## Chưa triển khai
 
-Các đường dẫn sau chỉ là phạm vi dự kiến, không phải endpoint đang chạy:
-
-- Course/Skill Tree: CRUD course, đọc skill tree, `PATCH /courses/{courseId}/skill-tree/reorder`.
-- Documents: upload file, truy vấn tiến độ, `GET /documents/{docId}/stream` (SSE).
+- Course/Skill Tree: CRUD course, đọc skill tree và `PATCH /courses/{courseId}/skill-tree/reorder`.
 - Learning: bắt đầu phiên, gửi câu trả lời, Feynman grading và hoàn tất phiên/SM-2.
-
-MinIO storage và `DynamicAiClientFactory` hiện là thành phần backend; chưa có REST controller upload tài liệu hoặc endpoint gọi model trực tiếp.

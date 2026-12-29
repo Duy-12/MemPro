@@ -37,6 +37,8 @@ services:
       APP_JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-key-change-before-deploying-123456}
       APP_ENCRYPTION_SECRET: ${APP_ENCRYPTION_SECRET:-local-development-encryption-key-change-before-deploying}
       APP_MINIO_ENDPOINT: http://minio:9000
+      APP_MINIO_PUBLIC_ENDPOINT: ${APP_MINIO_PUBLIC_ENDPOINT:-http://localhost:9000}
+      APP_MINIO_REGION: ${APP_MINIO_REGION:-us-east-1}
       APP_MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       APP_MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       APP_MINIO_BUCKET: edupath-documents

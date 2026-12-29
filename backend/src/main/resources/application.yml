@@ -18,6 +18,10 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
   ai:
     ollama:
       base-url: ${SPRING_AI_OLLAMA_BASE_URL:http://localhost:11434}
@@ -33,6 +37,13 @@ app:
     secret: ${APP_ENCRYPTION_SECRET:local-development-encryption-key-change-before-deploying}
   minio:
     endpoint: ${APP_MINIO_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${APP_MINIO_PUBLIC_ENDPOINT:${app.minio.endpoint}}
+    region: ${APP_MINIO_REGION:us-east-1}
     access-key: ${APP_MINIO_ACCESS_KEY:minioadmin}
     secret-key: ${APP_MINIO_SECRET_KEY:minioadmin}
     bucket: ${APP_MINIO_BUCKET:edupath-documents}
+  ai:
+    vision-model: ${APP_VISION_MODEL:qwen2.5vl:7b}
+  ingestion:
+    max-document-characters: ${APP_INGESTION_MAX_CHARS:1000000}
+    max-pdf-pages: ${APP_INGESTION_MAX_PDF_PAGES:500}

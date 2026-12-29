@@ -1,5 +1,5 @@
 @startuml
-title EduPath AI — luồng ingestion đích (Gói 2, chưa triển khai)
+title EduPath AI — luồng ingestion bất đồng bộ
 
 actor "Sinh viên" as Student
 participant "Frontend" as Frontend
@@ -12,14 +12,15 @@ participant "HybridDocumentParser\n(Tika + PDFBox)" as Parser
 participant "Vision Model\n(Ollama / Cloud)" as Vision
 participant "SkillTreeAiGenerator\n(Spring AI)" as Generator
 participant "Chat Model\n(Ollama / Cloud)" as ChatModel
+participant "IngestionPersistenceService" as Persistence
 
 Student -> Frontend: Chọn file, course,\ningestion_mode và target_unit_id (nếu merge)
-Frontend -> Api: POST /api/v1/documents\nmultipart file + ingestion options
+Frontend -> Api: POST /api/v1/courses/{courseId}/documents\nmultipart file + ingestion options
 Api -> Minio: Lưu file gốc
 Minio --> Api: object key
-Api -> Db: Tạo Document (QUEUED)
+Api -> Db: Tạo Document (PENDING)
 Api -> Worker: Gửi document ID vào xử lý bất đồng bộ
-Api --> Frontend: 202 Accepted { documentId }
+Api --> Frontend: 202 Accepted { documentId, status, streamUrl }
 
 Frontend -> Api: GET /api/v1/documents/{documentId}/stream
 Api --> Frontend: Mở SSE stream
@@ -44,7 +45,7 @@ else Không cần Vision
 end
 
 Parser --> Worker: Markdown đã trích xuất
-Worker -> Db: Lưu extracted_markdown, cập nhật progress
+Worker -> Db: Lưu extracted_markdown
 Worker -> Sse: Publish progress: 45%
 Sse --> Frontend: SSE progress: 45%
 
@@ -54,17 +55,13 @@ ChatModel --> Generator: Unit, LessonNode, summary và Questions
 Generator -> Generator: Kiểm tra cấu trúc và nghiệp vụ
 
 alt APPEND_NEW_UNITS
-  Generator -> Db: Thêm Unit nối tiếp course hiện tại
+  Worker -> Persistence: Persist các Unit mới nối tiếp
 else MERGE_INTO_UNIT
-  Generator -> Db: Bổ sung node/câu hỏi vào target Unit
+  Worker -> Persistence: Thêm node/câu hỏi vào target Unit
 end
+Persistence -> Db: Lưu Unit, LessonNode, Questions\nvà trạng thái Document trong transaction
 
-Worker -> Db: Đặt trạng thái COMPLETED
 Worker -> Sse: Publish progress: 100%, completed
 Sse --> Frontend: SSE progress: 100%, completed
 
-note over Frontend,ChatModel
-  Đây là luồng kiến trúc mục tiêu. Hiện tại chưa có Documents API,
-  worker bất đồng bộ, HybridDocumentParser, generator hoặc SSE endpoint.
-end note
 @enduml
