@@ -50,6 +50,54 @@ class AiSettingsServiceTest {
     }
 
     @Test
+    void rejectsCustomIngestionBaseUrlWithoutIngestionApiKey() {
+        User user = new User("student@example.com", "hash", "Student");
+        when(userRepository.findByEmail("student@example.com")).thenReturn(Optional.of(user));
+
+        // Public IP literal: CloudUrlValidator needs no DNS lookup for it.
+        assertThatThrownBy(() -> service.update("student@example.com", new AiSettingsUpdateRequest(
+                AiProvider.OLLAMA,
+                "qwen3:8b",
+                null,
+                null,
+                null,
+                false,
+                AiProvider.OPENAI_COMPATIBLE,
+                "https://93.184.216.34/v1",
+                null,
+                "custom-model",
+                null,
+                false)))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("ingestion API key must be configured");
+        assertThat(user.getIngestionAiBaseUrl()).isNull();
+    }
+
+    @Test
+    void rejectsClearingIngestionApiKeyWhileCustomBaseUrlIsStored() {
+        User user = new User("student@example.com", "hash", "Student");
+        user.setIngestionAiBaseUrl("https://93.184.216.34/v1");
+        user.setIngestionAiApiKey(encryptionService.encrypt("user-ingestion-key"));
+        when(userRepository.findByEmail("student@example.com")).thenReturn(Optional.of(user));
+
+        assertThatThrownBy(() -> service.update("student@example.com", new AiSettingsUpdateRequest(
+                AiProvider.OLLAMA,
+                "qwen3:8b",
+                null,
+                null,
+                null,
+                false,
+                AiProvider.OPENAI_COMPATIBLE,
+                null,
+                null,
+                null,
+                null,
+                true)))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("ingestion API key must be configured");
+    }
+
+    @Test
     void rejectsInternalUrlsForCloudAndIngestionEndpoints() {
         User user = new User("student@example.com", "hash", "Student");
         when(userRepository.findByEmail("student@example.com")).thenReturn(Optional.of(user));

@@ -324,7 +324,7 @@ public class LearningService {
                         q.getQuestionType(),
                         q.getDifficultyLevel(),
                         q.getPromptMarkdown(),
-                        q.getOptionsJson(),
+                        QuestionOptions.sanitize(q.getQuestionType(), q.getOptionsJson()),
                         "FLASHCARD".equals(q.getQuestionType()) ? q.getCorrectAnswer() : null))
                 .toList();
         return new StartSessionResponse(

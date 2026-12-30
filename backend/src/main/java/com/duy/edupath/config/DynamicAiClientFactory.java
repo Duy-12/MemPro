@@ -130,9 +130,18 @@ public class DynamicAiClientFactory {
         if (hasUserIngestionOverride) {
             baseUrl = firstNonBlank(user.getIngestionAiBaseUrl(), defaultIngestionBaseUrl);
             model = firstNonBlank(user.getIngestionAiModel(), defaultIngestionModel);
-            apiKey = trimToNull(user.getIngestionAiApiKey()) != null
-                    ? encryptionService.decrypt(user.getIngestionAiApiKey())
-                    : defaultIngestionApiKey;
+            if (trimToNull(user.getIngestionAiApiKey()) != null) {
+                apiKey = encryptionService.decrypt(user.getIngestionAiApiKey());
+            } else if (isServerDefaultBaseUrl(baseUrl)) {
+                // The server API key may only ever be sent to the server's own
+                // default endpoint, never to a user-supplied base URL.
+                apiKey = defaultIngestionApiKey;
+            } else {
+                throw new IllegalStateException(
+                        "Ingestion AI base URL is overridden but no ingestion API key is configured. "
+                                + "Set your own ingestion API key for a custom base URL, "
+                                + "or clear the base URL to use the server default endpoint.");
+            }
         } else if (defaultIngestionApiKey == null && hasLegacyCloudConfig) {
             baseUrl = user.getCloudBaseUrl();
             model = firstNonBlank(user.getIngestionAiModel(), user.getCloudModel(), defaultIngestionModel);
@@ -215,6 +224,16 @@ public class DynamicAiClientFactory {
                 });
         mapper.registerModule(module);
         return mapper;
+    }
+
+    private boolean isServerDefaultBaseUrl(String baseUrl) {
+        return baseUrl != null
+                && defaultIngestionBaseUrl != null
+                && normalizeBaseUrl(baseUrl).equals(normalizeBaseUrl(defaultIngestionBaseUrl));
+    }
+
+    private String normalizeBaseUrl(String baseUrl) {
+        return baseUrl.trim().replaceAll("/+$", "").toLowerCase(Locale.ROOT);
     }
 
     private String firstNonBlank(String... candidates) {

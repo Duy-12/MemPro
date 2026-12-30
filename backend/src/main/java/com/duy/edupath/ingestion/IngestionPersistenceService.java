@@ -7,6 +7,7 @@ import com.duy.edupath.course.LessonNodeRepository;
 import com.duy.edupath.course.Unit;
 import com.duy.edupath.course.UnitRepository;
 import com.duy.edupath.learning.Question;
+import com.duy.edupath.learning.QuestionOptions;
 import com.duy.edupath.learning.QuestionRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -244,7 +245,8 @@ public class IngestionPersistenceService {
                     question.setQuestionType(generated.questionType());
                     question.setDifficultyLevel(generated.difficultyLevel());
                     question.setPromptMarkdown(generated.promptMarkdown().strip());
-                    question.setOptionsJson(generated.optionsJson());
+                    question.setOptionsJson(
+                            QuestionOptions.sanitize(generated.questionType(), generated.optionsJson()));
                     question.setCorrectAnswer(generated.correctAnswer().strip());
                     question.setExplanationMarkdown(generated.explanationMarkdown().strip());
                     return question;
