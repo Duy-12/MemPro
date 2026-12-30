@@ -82,19 +82,28 @@ public class DocumentIngestionService {
             publish(documentId, "COMPLETED", 100, "Document processing completed.");
         } catch (Exception exception) {
             logger.error("Document ingestion failed for {}", documentId, exception);
-            String message = IngestionErrorClassifier.userMessage(exception);
+            IngestionErrorClassifier.Classification failure =
+                    IngestionErrorClassifier.classify(exception);
+            String message = IngestionErrorClassifier.withCodePrefix(failure);
             persistenceService.markFailed(documentId, message);
-            publish(documentId, "FAILED", 100, message);
+            publish(documentId, "FAILED", 100, message, failure.code());
         }
     }
 
     public void reject(UUID documentId) {
-        String message = "Document processing queue is full. Upload again later.";
+        String message = IngestionErrorClassifier.withCodePrefix(
+                IngestionErrorClassifier.QUEUE_FULL_CODE,
+                "Document processing queue is full. Upload again later.");
         persistenceService.markFailed(documentId, message);
-        publish(documentId, "FAILED", 100, message);
+        publish(documentId, "FAILED", 100, message, IngestionErrorClassifier.QUEUE_FULL_CODE);
     }
 
     private void publish(UUID documentId, String status, int progress, String message) {
-        notificationService.publish(new IngestionProgressEvent(documentId, status, progress, message));
+        publish(documentId, status, progress, message, null);
+    }
+
+    private void publish(UUID documentId, String status, int progress, String message, String errorCode) {
+        notificationService.publish(
+                new IngestionProgressEvent(documentId, status, progress, message, errorCode));
     }
 }

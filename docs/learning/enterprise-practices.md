@@ -313,6 +313,39 @@ Có field nào backend trả mà frontend không dùng, hoặc ngược lại kh
 
 ---
 
+## 14. Quốc tế hóa (i18n) & bản địa hóa (l10n)
+
+**Khái niệm.** i18n (internationalization) là việc thiết kế code để hỗ trợ nhiều ngôn ngữ;
+l10n (localization) là bản dịch cụ thể cho từng ngôn ngữ/vùng. Nguyên tắc cốt lõi: **không
+hard-code chuỗi giao diện trong component**. Mọi chữ hiển thị nằm trong file ngôn ngữ theo
+key có namespace (`dashboard.title`, `upload.button`), component chỉ gọi `t('dashboard.title')`.
+Chuỗi có biến dùng placeholder (`"Còn {{count}} tim"`) thay vì nối chuỗi, vì thứ tự từ mỗi
+ngôn ngữ khác nhau. Ngày tháng, số, tiền tệ format theo locale (`Intl.DateTimeFormat`,
+`Intl.NumberFormat`) chứ không tự ghép `dd/MM/yyyy`.
+
+**Vì sao doanh nghiệp làm vậy.** Thêm ngôn ngữ mới chỉ là thêm file dịch, không sửa code;
+đội dịch thuật làm việc trên file key mà không cần đọc code; và tránh cảnh giao diện trộn
+hai ngôn ngữ — dấu hiệu điển hình của sản phẩm làm vội. Backend cũng không trả câu chữ lỗi
+cố định một ngôn ngữ: API trả **mã lỗi ổn định** (`code: "INGESTION_RATE_LIMIT"`) kèm
+message mặc định, frontend tự dịch theo ngôn ngữ người dùng đang chọn. Mã lỗi là một phần
+của API contract (mục 13): đổi message thì thoải mái, đổi code là breaking change.
+
+**Ví dụ trong MemPro.** Trước i18n, giao diện trộn Anh/Việt trong cùng màn hình (tiêu đề
+"Learning path", nút "Ôn ngay") vì mỗi màn hình Stitch một kiểu. Nay dùng `react-i18next`:
+file `frontend/src/i18n/locales/vi.json` + `en.json`, nút chuyển VI/EN trên topbar và màn
+hình đăng nhập, lựa chọn lưu `localStorage`, mặc định theo ngôn ngữ trình duyệt. Lỗi API
+backend trả thêm field `code`, frontend map sang `errors.<code>` để dịch. Giới hạn có chủ
+đích: **không dịch nội dung do AI sinh** (câu hỏi, summary, tên chương) — đó là nội dung
+học của người dùng, dịch máy sẽ làm sai lệch kiến thức; muốn học bằng ngôn ngữ khác thì
+upload tài liệu ngôn ngữ đó.
+
+**Bài tập tự làm.** (1) Thêm một key mới `dashboard.greeting` vào cả `vi.json` và
+`en.json` với placeholder `{{name}}`, dùng trong Dashboard. (2) Cố tình xóa key đó khỏi
+`en.json`, chuyển sang tiếng Anh và quan sát fallback. (3) Mở DevTools, gây một lỗi API
+(vd sai mật khẩu), xem field `code` trong response và tìm key dịch tương ứng.
+
+---
+
 ## Lộ trình tự học tiếp theo
 
 1. **Ngắn hạn (trong đồ án này):** làm hết các bài tập trên; tự chạy smoke test sau mỗi merge.

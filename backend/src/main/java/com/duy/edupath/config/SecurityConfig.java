@@ -40,8 +40,12 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(
-                        (request, response, exception) -> response.sendError(401)))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint((request, response, exception) -> writeProblem(
+                                response, 401, "Unauthorized", "UNAUTHORIZED",
+                                "Authentication is required."))
+                        .accessDeniedHandler((request, response, exception) -> writeProblem(
+                                response, 403, "Forbidden", "FORBIDDEN", "Access is denied.")))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -65,5 +69,23 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    /**
+     * Filter-chain rejections never reach {@code ApiExceptionHandler}, so write
+     * the same ProblemDetail shape (including the stable {@code code}) here.
+     * All values are fixed literals, so plain string building is safe.
+     */
+    private static void writeProblem(
+            jakarta.servlet.http.HttpServletResponse response,
+            int status,
+            String title,
+            String code,
+            String detail) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("application/problem+json");
+        response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"" + title
+                + "\",\"status\":" + status + ",\"detail\":\"" + detail
+                + "\",\"code\":\"" + code + "\"}");
     }
 }
