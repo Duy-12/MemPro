@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Crown, HeartCrack, Layers, Play } from 'lucide-react'
 import { errorMessage, getSkillTree, listCourses, type LessonNode } from '../api/client'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, ErrorState, Loading } from '../components/ui'
+import i18n, { formatDate } from '../i18n'
 import type { Navigate } from '../lib/nav'
 
 interface DueNode {
@@ -17,6 +19,7 @@ interface DueNode {
  * (crackedNodeCount) + GET /courses/{id}/skill-tree (isCracked/nextReviewAt).
  */
 export default function ReviewQueue({ navigate }: { navigate: Navigate }) {
+  const { t } = useTranslation()
   const [due, setDue] = useState<DueNode[] | null>(null)
   const [error, setError] = useState('')
 
@@ -50,24 +53,24 @@ export default function ReviewQueue({ navigate }: { navigate: Navigate }) {
         )
         setDue(items)
       })
-      .catch((e) => setError(errorMessage(e, 'Không tải được hàng đợi ôn tập.')))
+      .catch((e) => setError(errorMessage(e, i18n.t('review.loadFailed'))))
   }, [])
 
   useEffect(load, [load])
 
   return (
     <div className="enter">
-      <p className="eyebrow">Spaced repetition</p>
+      <p className="eyebrow">{t('review.eyebrow')}</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[34px] leading-[40px] font-bold tracking-tight">Review queue</h1>
+          <h1 className="text-[34px] leading-[40px] font-bold tracking-tight">{t('nav.reviewQueue')}</h1>
           <p className="mt-1 text-sm text-on-surface-variant">
-            Các node đã tới hạn ôn theo lịch SM-2. Ôn lại để hàn gắn node nứt và giữ streak.
+            {t('review.subtitle')}
           </p>
         </div>
         {due !== null && due.length > 0 && (
           <span className="pill bg-warning-container text-warning">
-            <Layers size={14} /> {due.length} node đến hạn
+            <Layers size={14} /> {t('review.dueCount', { count: due.length })}
           </span>
         )}
       </div>
@@ -76,14 +79,14 @@ export default function ReviewQueue({ navigate }: { navigate: Navigate }) {
         {error ? (
           <ErrorState message={error} onRetry={load} />
         ) : due === null ? (
-          <Loading label="Đang tải hàng đợi ôn tập…" />
+          <Loading label={t('review.loading')} />
         ) : due.length === 0 ? (
           <EmptyState
-            title="Chưa có node nào đến hạn ôn"
-            hint="Khi một node đã hoàn thành vượt quá lịch ôn SM-2, nó sẽ xuất hiện ở đây để bạn hàn gắn."
+            title={t('review.emptyTitle')}
+            hint={t('review.emptyHint')}
             action={
               <button className="btn-primary" onClick={() => navigate({ name: 'dashboard' })}>
-                Về My courses
+                {t('review.backToCourses')}
               </button>
             }
           />
@@ -103,17 +106,19 @@ export default function ReviewQueue({ navigate }: { navigate: Navigate }) {
                       <span className="truncate">{node.title}</span>
                       {node.isBossNode && (
                         <span className="pill shrink-0 bg-primary-container text-on-primary-container">
-                          <Crown size={12} /> Boss
+                          <Crown size={12} /> {t('common.boss')}
                         </span>
                       )}
                     </p>
                     <p className="mt-0.5 truncate text-sm text-on-surface-variant">
-                      {courseTitle} · {unitTitle} · {node.questionCount} câu hỏi · Mastery {Math.min(5, Math.max(0, node.masteryLevel))}/5
+                      {t('review.meta', { course: courseTitle, unit: unitTitle, questionCount: node.questionCount, mastery: Math.min(5, Math.max(0, node.masteryLevel)) })}
                     </p>
                     <p className="mt-0.5 text-xs font-semibold text-warning">
-                      {overdueDays > 0 ? `Quá hạn ôn ${overdueDays} ngày` : 'Đến hạn ôn hôm nay'}
-                      {node.nextReviewAt &&
-                        ` · hạn ${new Date(node.nextReviewAt).toLocaleDateString('vi-VN')}`}
+                      {overdueDays > 0 && node.nextReviewAt
+                        ? t('review.overdueDays', { count: overdueDays, date: formatDate(node.nextReviewAt) })
+                        : node.nextReviewAt
+                          ? t('review.dueToday', { date: formatDate(node.nextReviewAt) })
+                          : t('review.dueTodayNoDate')}
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">
@@ -121,10 +126,10 @@ export default function ReviewQueue({ navigate }: { navigate: Navigate }) {
                       className="btn-secondary"
                       onClick={() => navigate({ name: 'skill-tree', courseId })}
                     >
-                      Learning path
+                      {t('nav.learningPath')}
                     </button>
                     <button className="btn-primary" onClick={() => navigate({ name: 'learn', nodeId: node.id })}>
-                      <Play size={16} /> Ôn ngay
+                      <Play size={16} /> {t('review.reviewNow')}
                     </button>
                   </div>
                 </li>
