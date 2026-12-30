@@ -209,7 +209,7 @@ public class HybridDocumentParser {
     }
 
     private String transcribeImage(byte[] png, User user) {
-        String markdown = ChatClient.create(aiClientFactory.forVision(user))
+        String markdown = ChatClient.create(aiClientFactory.getVisionClient(user))
                 .prompt()
                 .system(VISION_SYSTEM_PROMPT)
                 .user(userSpec -> userSpec

@@ -35,6 +35,16 @@ Khởi tạo schema nền tảng đa người dùng cho EduPath AI. Migration b�
 - Default quan trọng gồm provider `OLLAMA`, model local `qwen3:8b`, chế độ ingest `APPEND_NEW_UNITS`, parse status `PENDING`, progress status `LOCKED`, 5 tim cho session và `ACTIVE` cho trạng thái session.
 - `users.cloud_api_key` có độ dài 512 để lưu ciphertext AES-GCM; API settings chỉ trả cờ `hasCloudApiKey`, không trả khóa đã lưu.
 
+### V2 — `V2__split_ai_model_configs.sql`
+
+Tách biệt cấu hình AI cho tác vụ ôn tập nhẹ (Study/Feynman) và tác vụ quét tài liệu/dựng lộ trình (Ingestion/Vision) trên bảng `users`:
+
+- Thêm `ingestion_ai_provider VARCHAR(30) NOT NULL DEFAULT 'OPENAI_COMPATIBLE'` (mặc định dùng Cloud OpenAI-compatible như Gemini Flash; chuyển sang `OLLAMA` cho chế độ offline 100%).
+- Thêm `ingestion_ai_base_url VARCHAR(255)` (nullable; fallback về cấu hình `INGESTION_AI_BASE_URL` phía server hoặc `cloud_base_url` cũ).
+- Thêm `ingestion_ai_api_key VARCHAR(512)` (nullable; lưu ciphertext AES-GCM, API chỉ trả cờ `hasIngestionAiApiKey`).
+- Thêm `ingestion_ai_model VARCHAR(100)` (nullable; fallback về `INGESTION_AI_MODEL` mặc định `gemini-2.5-flash`).
+- Thêm `ingestion_vision_model VARCHAR(100)` (nullable; model Ollama Vision khi chạy offline 100%, fallback về `APP_VISION_MODEL` mặc định `qwen2.5vl:7b`).
+
 ## Quy tắc thêm migration
 
 1. Tạo file mới đúng vị trí: `backend/src/main/resources/db/migration/V2__<mo_ta_ngan>.sql` (tiếp tục tăng version theo thứ tự Flyway).

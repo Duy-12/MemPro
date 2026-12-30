@@ -16,7 +16,7 @@ services:
       retries: 10
 
   minio:
-    image: quay.io/minio/minio:RELEASE.2025-02-07T23-21-09Z
+    image: pgsty/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
@@ -42,7 +42,13 @@ services:
       APP_MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       APP_MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
       APP_MINIO_BUCKET: edupath-documents
-      SPRING_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
+      SPRING_AI_OLLAMA_BASE_URL: ${SPRING_AI_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_DEFAULT_MODEL: ${OLLAMA_DEFAULT_MODEL:-qwen3:8b}
+      CLOUD_AI_BASE_URL: ${CLOUD_AI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      CLOUD_AI_API_KEY: ${CLOUD_AI_API_KEY:-}
+      CLOUD_AI_MODEL: ${CLOUD_AI_MODEL:-gemini-2.5-flash}
+      INGESTION_AI_PROVIDER: ${INGESTION_AI_PROVIDER:-OPENAI_COMPATIBLE}
+      APP_VISION_MODEL: ${APP_VISION_MODEL:-qwen2.5vl:7b}
     ports:
       - "8080:8080"
     depends_on:

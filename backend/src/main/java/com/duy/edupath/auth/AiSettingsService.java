@@ -1,8 +1,9 @@
 package com.duy.edupath.auth;
 
+import com.duy.edupath.config.CloudUrlValidator;
 import com.duy.edupath.config.SecretEncryptionService;
-import java.net.URI;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -14,10 +15,15 @@ public class AiSettingsService {
 
     private final UserRepository userRepository;
     private final SecretEncryptionService encryptionService;
+    private final boolean allowLocalCloudEndpoints;
 
-    public AiSettingsService(UserRepository userRepository, SecretEncryptionService encryptionService) {
+    public AiSettingsService(
+            UserRepository userRepository,
+            SecretEncryptionService encryptionService,
+            @Value("${app.ai.allow-local-cloud-endpoints:false}") boolean allowLocalCloudEndpoints) {
         this.userRepository = userRepository;
         this.encryptionService = encryptionService;
+        this.allowLocalCloudEndpoints = allowLocalCloudEndpoints;
     }
 
     @Transactional(readOnly = true)
@@ -43,12 +49,37 @@ public class AiSettingsService {
         } else if (apiKey != null) {
             user.setCloudApiKey(encryptionService.encrypt(apiKey));
         }
+        if (baseUrl != null) {
+            validateCloudBaseUrl(baseUrl, "Cloud base URL");
+        }
         if (request.preferredAiProvider() == AiProvider.OPENAI_COMPATIBLE) {
-            validateCloudConfiguration(baseUrl, cloudModel);
+            validateCloudConfiguration(baseUrl, cloudModel, "Cloud");
             if (user.getCloudApiKey() == null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "A cloud API key must be configured for the selected provider.");
             }
+        }
+
+        AiProvider ingestionProvider = request.ingestionAiProvider() == null
+                ? AiProvider.valueOf(user.getIngestionAiProvider())
+                : request.ingestionAiProvider();
+        String ingestionBaseUrl = request.ingestionAiBaseUrl() == null
+                ? user.getIngestionAiBaseUrl()
+                : trimToNull(request.ingestionAiBaseUrl());
+        String ingestionModel = request.ingestionAiModel() == null
+                ? user.getIngestionAiModel()
+                : trimToNull(request.ingestionAiModel());
+        String ingestionVisionModel = request.ingestionVisionModel() == null
+                ? user.getIngestionVisionModel()
+                : trimToNull(request.ingestionVisionModel());
+        String ingestionApiKey = trimToNull(request.ingestionAiApiKey());
+        if (Boolean.TRUE.equals(request.clearIngestionAiApiKey())) {
+            user.setIngestionAiApiKey(null);
+        } else if (ingestionApiKey != null) {
+            user.setIngestionAiApiKey(encryptionService.encrypt(ingestionApiKey));
+        }
+        if (ingestionBaseUrl != null) {
+            validateCloudBaseUrl(ingestionBaseUrl, "Ingestion AI base URL");
         }
 
         user.setPreferredAiProvider(request.preferredAiProvider().name());
@@ -57,6 +88,10 @@ public class AiSettingsService {
         }
         user.setCloudBaseUrl(baseUrl);
         user.setCloudModel(cloudModel);
+        user.setIngestionAiProvider(ingestionProvider.name());
+        user.setIngestionAiBaseUrl(ingestionBaseUrl);
+        user.setIngestionAiModel(ingestionModel);
+        user.setIngestionVisionModel(ingestionVisionModel);
         return toResponse(user);
     }
 
@@ -66,19 +101,19 @@ public class AiSettingsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User account was not found."));
     }
 
-    private void validateCloudConfiguration(String baseUrl, String model) {
+    private void validateCloudConfiguration(String baseUrl, String model, String label) {
         if (baseUrl == null || model == null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Cloud base URL and model are required for the selected provider.");
+                    HttpStatus.BAD_REQUEST, label + " base URL and model are required for the selected provider.");
         }
+        validateCloudBaseUrl(baseUrl, label + " base URL");
+    }
+
+    private void validateCloudBaseUrl(String baseUrl, String label) {
         try {
-            URI uri = URI.create(baseUrl);
-            if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    || uri.getHost() == null) {
-                throw new IllegalArgumentException("Invalid URL");
-            }
+            CloudUrlValidator.validate(baseUrl, allowLocalCloudEndpoints);
         } catch (IllegalArgumentException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cloud base URL must be a valid HTTP(S) URL.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + ": " + exception.getMessage());
         }
     }
 
@@ -88,7 +123,12 @@ public class AiSettingsService {
                 user.getOllamaModel(),
                 user.getCloudBaseUrl(),
                 user.getCloudModel(),
-                user.getCloudApiKey() != null);
+                user.getCloudApiKey() != null,
+                AiProvider.valueOf(user.getIngestionAiProvider()),
+                user.getIngestionAiBaseUrl(),
+                user.getIngestionAiModel(),
+                user.getIngestionVisionModel(),
+                user.getIngestionAiApiKey() != null);
     }
 
     private String normalizeEmail(String email) {

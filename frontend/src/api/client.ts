@@ -23,6 +23,11 @@ export interface AiSettings {
   cloudBaseUrl: string | null
   cloudModel: string | null
   hasCloudApiKey: boolean
+  ingestionAiProvider: 'OLLAMA' | 'OPENAI_COMPATIBLE'
+  ingestionAiBaseUrl: string | null
+  ingestionAiModel: string | null
+  ingestionVisionModel: string | null
+  hasIngestionAiApiKey: boolean
 }
 
 export async function authenticate(
@@ -56,6 +61,12 @@ export async function updateAiSettings(settings: {
   cloudModel?: string
   cloudApiKey?: string
   clearCloudApiKey?: boolean
+  ingestionAiProvider?: AiSettings['ingestionAiProvider']
+  ingestionAiBaseUrl?: string
+  ingestionAiModel?: string
+  ingestionVisionModel?: string
+  ingestionAiApiKey?: string
+  clearIngestionAiApiKey?: boolean
 }): Promise<AiSettings> {
   const response = await api.put<AiSettings>('/users/me/ai-settings', settings)
   return response.data

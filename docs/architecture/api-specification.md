@@ -101,7 +101,12 @@ Response `200`:
   "ollamaModel": "qwen3:8b",
   "cloudBaseUrl": null,
   "cloudModel": "gemini-2.5-flash",
-  "hasCloudApiKey": false
+  "hasCloudApiKey": false,
+  "ingestionAiProvider": "OPENAI_COMPATIBLE",
+  "ingestionAiBaseUrl": null,
+  "ingestionAiModel": null,
+  "ingestionVisionModel": null,
+  "hasIngestionAiApiKey": false
 }
 ```
 
@@ -120,11 +125,17 @@ Request mẫu để cấu hình OpenAI-compatible endpoint:
   "cloudBaseUrl": "https://api.example.com/v1",
   "cloudApiKey": "replace-with-your-secret",
   "cloudModel": "model-name",
-  "clearCloudApiKey": false
+  "clearCloudApiKey": false,
+  "ingestionAiProvider": "OPENAI_COMPATIBLE",
+  "ingestionAiBaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "ingestionAiApiKey": "replace-with-your-ingestion-secret",
+  "ingestionAiModel": "gemini-2.5-flash",
+  "ingestionVisionModel": "qwen2.5vl:7b",
+  "clearIngestionAiApiKey": false
 }
 ```
 
-`cloudBaseUrl` phải là URL HTTP(S); khi chọn `OPENAI_COMPATIBLE` phải có base URL, model và API key đã cấu hình. Khóa được mã hóa AES-GCM trước khi ghi vào `users.cloud_api_key`; response chỉ trả cờ `hasCloudApiKey`.
+`cloudBaseUrl` và `ingestionAiBaseUrl` phải là URL HTTP(S) công khai hợp lệ (chặn host nội bộ/private/loopback/metadata chống SSRF). Khi chọn `preferredAiProvider: OPENAI_COMPATIBLE` phải có base URL, model và API key đã cấu hình. Các trường `ingestionAi*` có thể để `null` để fallback về cấu hình môi trường phía server (`INGESTION_AI_BASE_URL`, `INGESTION_AI_API_KEY`, `INGESTION_AI_MODEL`, `APP_VISION_MODEL`), hoặc đặt `ingestionAiProvider: OLLAMA` để chạy offline 100% (`qwen3:8b` / `qwen2.5vl:7b`). Khóa được mã hóa AES-GCM trước khi ghi vào DB; response chỉ trả cờ `hasCloudApiKey` và `hasIngestionAiApiKey`.
 
 Base URL có thể là origin (`https://api.example.com`, dùng `/v1/chat/completions`) hoặc API prefix (`https://api.example.com/v1`, `https://api.example.com/openai/v1beta`). Backend nối `/chat/completions` vào prefix đã cung cấp, không thêm `/v1` lần nữa.
 

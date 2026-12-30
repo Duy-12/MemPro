@@ -159,7 +159,7 @@ public class SkillTreeAiGenerator {
                 minimumNewNodes,
                 maximumNewNodes);
 
-        GeneratedUnit generated = ChatClient.create(aiClientFactory.forUser(user))
+        GeneratedUnit generated = ChatClient.create(aiClientFactory.getIngestionClient(user))
                 .prompt()
                 .system(systemPrompt)
                 .user(userPrompt)

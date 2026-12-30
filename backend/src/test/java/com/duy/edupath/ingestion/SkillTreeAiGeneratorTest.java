@@ -90,7 +90,7 @@ class SkillTreeAiGeneratorTest {
     private SkillTreeAiGenerator generatorReturning(SkillTreeAiGenerator.GeneratedUnit draft) throws Exception {
         DynamicAiClientFactory factory = mock(DynamicAiClientFactory.class);
         ChatModel model = mock(ChatModel.class);
-        when(factory.forUser(any(User.class))).thenReturn(model);
+        when(factory.getIngestionClient(any(User.class))).thenReturn(model);
         String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(draft);
         when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(json)))));

@@ -48,6 +48,21 @@ public class User {
     @Column(name = "cloud_model", length = 100)
     private String cloudModel = "gemini-2.5-flash";
 
+    @Column(name = "ingestion_ai_provider", nullable = false, length = 30)
+    private String ingestionAiProvider = "OPENAI_COMPATIBLE";
+
+    @Column(name = "ingestion_ai_base_url", length = 255)
+    private String ingestionAiBaseUrl;
+
+    @Column(name = "ingestion_ai_api_key", length = 512)
+    private String ingestionAiApiKey;
+
+    @Column(name = "ingestion_ai_model", length = 100)
+    private String ingestionAiModel;
+
+    @Column(name = "ingestion_vision_model", length = 100)
+    private String ingestionVisionModel;
+
     @Column(name = "current_streak", nullable = false)
     private int currentStreak;
 

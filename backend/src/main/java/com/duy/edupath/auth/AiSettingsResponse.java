@@ -5,5 +5,10 @@ public record AiSettingsResponse(
         String ollamaModel,
         String cloudBaseUrl,
         String cloudModel,
-        boolean hasCloudApiKey) {
+        boolean hasCloudApiKey,
+        AiProvider ingestionAiProvider,
+        String ingestionAiBaseUrl,
+        String ingestionAiModel,
+        String ingestionVisionModel,
+        boolean hasIngestionAiApiKey) {
 }

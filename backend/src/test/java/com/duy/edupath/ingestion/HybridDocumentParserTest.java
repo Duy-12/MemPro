@@ -51,7 +51,7 @@ class HybridDocumentParserTest {
     void sendsPdfPagesContainingImagesToVisionModel() throws Exception {
         DynamicAiClientFactory aiClientFactory = mock(DynamicAiClientFactory.class);
         ChatModel chatModel = mock(ChatModel.class);
-        when(aiClientFactory.forVision(any(User.class))).thenReturn(chatModel);
+        when(aiClientFactory.getVisionClient(any(User.class))).thenReturn(chatModel);
         when(chatModel.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(
                         new AssistantMessage("Recognized equation: $$x^2 + y^2 = z^2$$")))));
@@ -60,14 +60,14 @@ class HybridDocumentParserTest {
         ParsedDocument parsed = parser.parse(imagePdf(), "figure.pdf", student(), ignored -> { });
 
         assertThat(parsed.markdown()).contains("$$x^2 + y^2 = z^2$$");
-        verify(aiClientFactory).forVision(any(User.class));
+        verify(aiClientFactory).getVisionClient(any(User.class));
     }
 
     @Test
     void sendsPdfPagesWithImagesNestedInFormXObjectsToVisionModel() throws Exception {
         DynamicAiClientFactory aiClientFactory = mock(DynamicAiClientFactory.class);
         ChatModel chatModel = mock(ChatModel.class);
-        when(aiClientFactory.forVision(any(User.class))).thenReturn(chatModel);
+        when(aiClientFactory.getVisionClient(any(User.class))).thenReturn(chatModel);
         when(chatModel.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(
                         new AssistantMessage("Nested figure transcription")))));
@@ -80,7 +80,7 @@ class HybridDocumentParserTest {
                 ignored -> { });
 
         assertThat(parsed.markdown()).contains("Nested figure transcription");
-        verify(aiClientFactory).forVision(any(User.class));
+        verify(aiClientFactory).getVisionClient(any(User.class));
     }
 
     private byte[] textPdf(String text) throws Exception {

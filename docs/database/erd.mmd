@@ -9,6 +9,11 @@ erDiagram
         VARCHAR cloud_base_url "VARCHAR(255)"
         VARCHAR cloud_api_key "VARCHAR(512)"
         VARCHAR cloud_model "VARCHAR(100) DEFAULT gemini-2.5-flash"
+        VARCHAR ingestion_ai_provider "VARCHAR(30) NOT NULL DEFAULT OPENAI_COMPATIBLE"
+        VARCHAR ingestion_ai_base_url "VARCHAR(255)"
+        VARCHAR ingestion_ai_api_key "VARCHAR(512)"
+        VARCHAR ingestion_ai_model "VARCHAR(100)"
+        VARCHAR ingestion_vision_model "VARCHAR(100)"
         INT current_streak "NOT NULL DEFAULT 0"
         INT total_xp "NOT NULL DEFAULT 0"
         DATE last_study_date
