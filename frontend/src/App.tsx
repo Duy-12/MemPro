@@ -7,6 +7,7 @@ import AiSettings from './pages/AiSettings'
 import { AuthPage, ForgotPasswordPage } from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import Learn from './pages/Learn'
+import ReviewQueue from './pages/ReviewQueue'
 import SkillTree from './pages/SkillTree'
 import Upload from './pages/Upload'
 
@@ -77,7 +78,9 @@ export default function App() {
         ? 'Learning path'
         : route.name === 'upload'
           ? 'Upload material'
-          : 'My courses'
+          : route.name === 'review-queue'
+            ? 'Review queue'
+            : 'My courses'
 
   return (
     <Layout route={route} navigate={navigate} email={email} onSignOut={signOut} breadcrumb={breadcrumb}>
@@ -87,6 +90,8 @@ export default function App() {
         <SkillTree courseId={route.courseId} navigate={navigate} />
       ) : route.name === 'upload' ? (
         <Upload courseId={route.courseId} navigate={navigate} />
+      ) : route.name === 'review-queue' ? (
+        <ReviewQueue navigate={navigate} />
       ) : (
         <Dashboard navigate={navigate} />
       )}
