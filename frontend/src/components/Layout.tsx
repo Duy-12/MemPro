@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { BookOpen, Flame, GraduationCap, LogOut, Route as RouteIcon, Settings2, Layers, Zap } from 'lucide-react'
-import { getAiSettings, listCourses } from '../api/client'
+import { getAiSettings, listCourses, type CourseSummary } from '../api/client'
 import type { Navigate, Route } from '../lib/nav'
 
 interface Props {
@@ -15,11 +15,15 @@ interface Props {
 /** Khung workspace Stitch: sidebar 232px + topbar 73px, nội dung padding 32px. */
 export default function Layout({ route, navigate, email, onSignOut, breadcrumb, children }: Props) {
   const [reviewDue, setReviewDue] = useState<number | null>(null)
+  const [courses, setCourses] = useState<CourseSummary[]>([])
   const [providerLabel, setProviderLabel] = useState('AI settings')
 
   useEffect(() => {
     listCourses()
-      .then((courses) => setReviewDue(courses.reduce((sum, c) => sum + c.crackedNodeCount, 0)))
+      .then((list) => {
+        setCourses(list)
+        setReviewDue(list.reduce((sum, c) => sum + c.crackedNodeCount, 0))
+      })
       .catch(() => setReviewDue(null))
     getAiSettings()
       .then((s) => setProviderLabel(s.preferredAiProvider === 'OLLAMA' ? `Ollama Local · ${s.ollamaModel}` : `Cloud API · ${s.cloudModel ?? ''}`))
@@ -48,10 +52,21 @@ export default function Layout({ route, navigate, email, onSignOut, breadcrumb, 
           <button className={navItem(route.name === 'dashboard' || route.name === 'upload')} onClick={() => navigate({ name: 'dashboard' })}>
             <BookOpen size={18} /> My courses
           </button>
-          <button className={navItem(route.name === 'skill-tree')} onClick={() => navigate({ name: 'dashboard' })}>
+          <button
+            className={navItem(route.name === 'skill-tree')}
+            onClick={() => {
+              // Course đang mở nếu route có courseId; chưa chọn thì mở course
+              // gần nhất; chưa có course nào thì về dashboard để tạo mới.
+              const currentCourseId =
+                route.name === 'skill-tree' || route.name === 'upload' ? route.courseId : undefined
+              const recent = [...courses].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]
+              const targetId = currentCourseId ?? recent?.id
+              navigate(targetId ? { name: 'skill-tree', courseId: targetId } : { name: 'dashboard' })
+            }}
+          >
             <RouteIcon size={18} /> Learning path
           </button>
-          <button className={navItem(false)} onClick={() => navigate({ name: 'dashboard' })}>
+          <button className={navItem(route.name === 'review-queue')} onClick={() => navigate({ name: 'review-queue' })}>
             <Layers size={18} /> Review queue
             {reviewDue !== null && reviewDue > 0 && (
               <span className="ml-auto rounded-full bg-warning-container px-2 py-0.5 text-xs font-bold text-warning">{reviewDue}</span>

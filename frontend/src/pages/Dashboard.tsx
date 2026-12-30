@@ -57,13 +57,7 @@ export default function Dashboard({ navigate }: { navigate: Navigate }) {
             <Flame size={16} className="text-warning-bright" />
             {reviewDue} kỹ năng đã tới hạn ôn tập (node nứt). Strengthen what you&apos;ve already learned.
           </p>
-          <button
-            className="btn-primary mt-5"
-            onClick={() => {
-              const target = courses?.find((c) => c.crackedNodeCount > 0)
-              if (target) navigate({ name: 'skill-tree', courseId: target.id })
-            }}
-          >
+          <button className="btn-primary mt-5" onClick={() => navigate({ name: 'review-queue' })}>
             Review due skills
           </button>
         </section>
