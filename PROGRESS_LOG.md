@@ -6,13 +6,14 @@
 
 ## 📍 TRẠNG THÁI HIỆN TẠI (CURRENT SNAPSHOT)
 
-- **Giai đoạn hiện tại:** Gói 3 backend — Course/Skill Tree REST API & Learning Engine đã hoàn thiện trên branch `feat/goi3-learning-engine`, **chờ Duy kiểm tra & duyệt** (chưa ghi `[APPROVED]`).
-- **Trạng thái build:** Gói 2 đã duyệt: `mvn test` 34/34 pass, E2E upload PDF qua Gemini Vision OCR + SSE hoàn tất. Gói 3: thêm 31 test mới cho course/learning/merge-chain; chạy trong sandbox Muse đạt 63/70 pass, 7 error còn lại thuộc `AiSettingsServiceTest`/`DynamicAiClientFactoryTest` do DNS sandbox resolve Gemini về IP private (CloudUrlValidator chặn đúng thiết kế) và localhost TCP bị chặn — cần chạy lại `mvn -f backend/pom.xml test` trên máy local để xác nhận 70/70.
-- **Nội dung Gói 3 chờ duyệt:** audit + sửa ownership/prerequisite/boss/reorder, 5 tim -> `FAILED_OUT_OF_HEARTS` kèm `summary_markdown`, Feynman >= 75% với feedback tách riêng, SM-2 + `isCracked`; rule mới: chỉ hoàn thành phiên khi pass **toàn bộ** câu hỏi trong node, trả lời sai lại câu đã pass không trừ tim, boss bonus chỉ lần đầu, SM-2 chỉ dời lịch khi hoàn thành lần đầu hoặc tới hạn ôn.
+- **Giai đoạn hiện tại:** Gói 4 frontend — đã triển khai đủ 13 màn hình theo bộ Stitch `docs/stitch-export/` trên branch `feat/frontend-stitch` (tạo từ `feat/goi3-learning-engine`), **chờ Duy kiểm tra & duyệt** (chưa ghi `[APPROVED]`). Gói 3 backend trên branch `feat/goi3-learning-engine` cũng vẫn chờ duyệt/merge vào `main` trước.
+- **Trạng thái build:** Backend Gói 3: thêm 31 test mới, sandbox đạt 63/70 pass (7 error môi trường DNS/TCP đã biết — cần chạy lại `mvn -f backend/pom.xml test` trên máy local xác nhận 70/70). Frontend Gói 4: `npm run build` (`tsc -b && vite build`) xanh trong sandbox Muse.
+- **Nội dung Gói 4 chờ duyệt:** React + TypeScript + Tailwind bám design system Stitch (indigo `#4F46E5`, Inter/JetBrains Mono, sidebar 232px + topbar 73px, study header 88px); dashboard CRUD course + hàng đợi ôn node nứt; upload `APPEND_NEW_UNITS`/`MERGE_INTO_UNIT` + SSE progress qua fetch streaming gửi JWT bằng header; Skill Tree node locked/unlocked/completed/cracked/boss + kéo thả reorder `@dnd-kit`; AI settings Ollama `qwen3:8b`/Cloud + ingestion/Vision; phiên học 5 tim đủ FLASHCARD (lật mặt, Again/Hard/Good/Easy), MCQ, CLOZE, FEYNMAN_SHORT (feedback tách `aiFeedbackCorrect`/`aiFeedbackMissing`, đạt >= 75%), hết tim hiện `summaryMarkdown`, chỉ complete khi pass toàn bộ câu hỏi, màn hình hoàn thành hiện XP/streak/mastery/lịch SM-2; Markdown + LaTeX bằng react-markdown/remark-math/rehype-katex.
+- **Còn nợ:** backend chưa có endpoint quên mật khẩu/OTP nên màn hình 13 mới có UI quy trình 3 bước và thông báo rõ chưa gửi email; `AttemptResponse` chưa có điểm % Feynman nên frontend hiển thị đạt/chưa đạt thay vì con số %; chưa E2E thật frontend + backend + DB/Ollama.
 - **Bước tiếp theo cần làm:**
-  1. Duy kiểm tra branch `feat/goi3-learning-engine`, chạy test trên máy local, merge vào `main` và xác nhận duyệt để ghi log `[APPROVED]`.
-  2. Xây dựng giao diện Frontend tương ứng (Skill Tree map, upload tài liệu + SSE progress bar, màn hình học & cài đặt AI) theo bộ Stitch trong `docs/stitch-export/`.
-
+  1. Duy kiểm tra branch `feat/goi3-learning-engine`, chạy test local, merge vào `main`.
+  2. Duy kiểm tra branch `feat/frontend-stitch` (`cd frontend && npm install && npm run dev`, backend chạy ở `:8080`), merge vào `main` sau Gói 3 và xác nhận duyệt để ghi log `[APPROVED]`.
+  3. Bổ sung endpoint quên mật khẩu/OTP và điểm % Feynman vào `AttemptResponse` nếu muốn khớp 100% thiết kế Stitch.
 ---
 
 ## ✅ LỊCH SỬ CÁC HẠNG MỤC ĐÃ DUYỆT (APPROVED LOG)
