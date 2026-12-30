@@ -275,4 +275,5 @@ Validation lỗi trả `400`; thông tin đăng nhập sai trả `401`; email tr
 
 ## Chưa triển khai
 
-- Frontend Skill Tree map, màn hình học và cài đặt AI tương ứng các endpoint trên.
+- Endpoint quên mật khẩu/OTP (màn hình Stitch 13 mới có UI, chưa gọi API).
+- Điểm % Feynman trong `AttemptResponse` (hiện chỉ có `isPassed` + feedback tách riêng).
