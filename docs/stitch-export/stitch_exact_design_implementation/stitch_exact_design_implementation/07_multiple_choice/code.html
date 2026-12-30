@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07 · Multiple choice — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Study header -->
+    <header class="h-[88px] bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <a href="../03-course-learning-path/CourseLearningPath.html" aria-label="Close lesson" class="w-10 h-10 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </a>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Giải tích 2</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">UNIT 2 / DEFINITE INTEGRALS</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-1 max-w-[560px]">
+        <div class="grid grid-cols-5 gap-2 flex-1">
+          <span class="h-2 rounded-full bg-primary"></span>
+          <span class="h-2 rounded-full bg-primary"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2 / 5</span>
+      </div>
+
+      <div class="flex items-center gap-3 px-4 py-2 rounded-full bg-error-container">
+        <div class="flex items-center gap-1 text-error-bright" aria-label="4 of 5 hearts remaining">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px] text-outline-strong" aria-hidden="true">heart_broken</span>
+        </div>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-error-container tabular-nums">4 / 5</span>
+      </div>
+    </header>
+
+    <!-- Question stage -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-10 gap-7">
+      <div class="flex flex-col items-center text-center gap-2 max-w-xl">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">02 / MULTIPLE CHOICE</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Pick the correct answer</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Select one option to check your understanding.</p>
+      </div>
+
+      <!-- Multiple choice card -->
+      <article class="w-full max-w-[748px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col gap-5">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Evaluate the definite integral:</h2>
+
+        <div class="rounded-lg bg-surface-container-low border border-outline-variant px-6 py-4 text-center">
+          <span class="font-mono text-mono-md text-on-surface">∫₀² 3x² dx</span>
+        </div>
+
+        <div id="mc-options" class="flex flex-col gap-2.5" role="radiogroup" aria-label="Answer options">
+          <button type="button" data-option="A" data-key="1" aria-pressed="false" class="mc-option w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low flex items-center justify-between transition-colors duration-state-change">
+            <span class="flex items-center gap-3.5">
+              <span class="mc-badge w-8 h-8 rounded-md bg-surface-container-low text-on-surface-variant font-label text-label-lg flex items-center justify-center">A</span>
+              <span data-design-text-token="title-md" class="mc-label font-title text-title-md text-on-surface tabular-nums">4</span>
+            </span>
+            <span class="mc-key w-8 h-7 rounded border border-outline-variant text-on-surface-variant font-mono text-label-md flex items-center justify-center">1</span>
+          </button>
+
+          <button type="button" data-option="B" data-key="2" aria-pressed="false" class="mc-option w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low flex items-center justify-between transition-colors duration-state-change">
+            <span class="flex items-center gap-3.5">
+              <span class="mc-badge w-8 h-8 rounded-md bg-surface-container-low text-on-surface-variant font-label text-label-lg flex items-center justify-center">B</span>
+              <span data-design-text-token="title-md" class="mc-label font-title text-title-md text-on-surface tabular-nums">6</span>
+            </span>
+            <span class="mc-key w-8 h-7 rounded border border-outline-variant text-on-surface-variant font-mono text-label-md flex items-center justify-center">2</span>
+          </button>
+
+          <button type="button" data-option="C" data-key="3" aria-pressed="true" class="mc-option w-full px-4 py-3 rounded-lg border-2 border-primary bg-primary-container flex items-center justify-between transition-colors duration-state-change">
+            <span class="flex items-center gap-3.5">
+              <span class="mc-badge w-8 h-8 rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center">C</span>
+              <span data-design-text-token="title-md" class="mc-label font-title text-title-md text-on-primary-container tabular-nums">8</span>
+            </span>
+            <span class="mc-key w-8 h-7 rounded border border-primary-border bg-surface-container-lowest text-on-primary-container font-mono text-label-md flex items-center justify-center">3</span>
+          </button>
+
+          <button type="button" data-option="D" data-key="4" aria-pressed="false" class="mc-option w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low flex items-center justify-between transition-colors duration-state-change">
+            <span class="flex items-center gap-3.5">
+              <span class="mc-badge w-8 h-8 rounded-md bg-surface-container-low text-on-surface-variant font-label text-label-lg flex items-center justify-center">D</span>
+              <span data-design-text-token="title-md" class="mc-label font-title text-title-md text-on-surface tabular-nums">12</span>
+            </span>
+            <span class="mc-key w-8 h-7 rounded border border-outline-variant text-on-surface-variant font-mono text-label-md flex items-center justify-center">4</span>
+          </button>
+        </div>
+
+        <div id="mc-feedback" class="hidden rounded-lg px-4 py-3 flex items-center justify-between gap-3" role="status">
+          <span id="mc-feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+          <a id="mc-next-link" href="../08-fill-in-the-blanks/FillInTheBlanks.html" class="hidden shrink-0 font-label text-label-lg underline">Continue →</a>
+        </div>
+
+        <footer class="pt-4 border-t border-outline-variant flex flex-wrap items-center justify-between gap-4">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Keys 1–4 to select · Enter to check</span>
+          <div class="flex items-center gap-3">
+            <button id="mc-check-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-deep transition-colors duration-state-change">
+              <span id="mc-check-label" data-design-text-token="label-lg" class="font-label text-label-lg">Check answer</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+            <a id="mc-continue-btn" href="../08-fill-in-the-blanks/FillInTheBlanks.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-deep transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </footer>
+      </article>
+    </main>
+  </div>
+  <script>
+    (function () {
+      const options = Array.from(document.querySelectorAll('.mc-option'));
+      const checkBtn = document.getElementById('mc-check-btn');
+      const continueBtn = document.getElementById('mc-continue-btn');
+      const feedback = document.getElementById('mc-feedback');
+      const feedbackText = document.getElementById('mc-feedback-text');
+      const nextLink = document.getElementById('mc-next-link');
+      let selected = 'C';
+
+      function renderSelection(optKey) {
+        selected = optKey;
+        feedback.classList.add('hidden');
+        nextLink.classList.add('hidden');
+        checkBtn.classList.remove('hidden');
+        continueBtn.classList.add('hidden');
+
+        options.forEach((btn) => {
+          const isSel = btn.dataset.option === optKey;
+          btn.setAttribute('aria-pressed', String(isSel));
+          btn.className = isSel
+            ? 'mc-option w-full px-4 py-3 rounded-lg border-2 border-primary bg-primary-container flex items-center justify-between transition-colors duration-state-change'
+            : 'mc-option w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low flex items-center justify-between transition-colors duration-state-change';
+
+          const badge = btn.querySelector('.mc-badge');
+          const label = btn.querySelector('.mc-label');
+          const key = btn.querySelector('.mc-key');
+
+          badge.className = isSel
+            ? 'mc-badge w-8 h-8 rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center'
+            : 'mc-badge w-8 h-8 rounded-md bg-surface-container-low text-on-surface-variant font-label text-label-lg flex items-center justify-center';
+          label.className = isSel
+            ? 'mc-label font-title text-title-md text-on-primary-container tabular-nums'
+            : 'mc-label font-title text-title-md text-on-surface tabular-nums';
+          key.className = isSel
+            ? 'mc-key w-8 h-7 rounded border border-primary-border bg-surface-container-lowest text-on-primary-container font-mono text-label-md flex items-center justify-center'
+            : 'mc-key w-8 h-7 rounded border border-outline-variant text-on-surface-variant font-mono text-label-md flex items-center justify-center';
+        });
+      }
+
+      function checkAnswer() {
+        feedback.classList.remove('hidden');
+        if (selected === 'C') {
+          feedback.className = 'rounded-lg px-4 py-3 flex items-center justify-between gap-3 bg-success-container text-on-success-container';
+          feedbackText.textContent = 'Correct! ∫₀² 3x² dx = [x³]₀² = 2³ − 0³ = 8.';
+          nextLink.classList.remove('hidden');
+          checkBtn.classList.add('hidden');
+          continueBtn.classList.remove('hidden');
+        } else {
+          feedback.className = 'rounded-lg px-4 py-3 flex items-center justify-between gap-3 bg-error-container text-on-error-container';
+          feedbackText.textContent = 'Not quite — find the antiderivative of 3x² and evaluate from 0 to 2.';
+        }
+      }
+
+      options.forEach((btn) => btn.addEventListener('click', () => renderSelection(btn.dataset.option)));
+      checkBtn.addEventListener('click', checkAnswer);
+
+      document.addEventListener('keydown', (e) => {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const match = options.find((o) => o.dataset.key === e.key);
+          if (match) renderSelection(match.dataset.option);
+        } else if (e.key === 'Enter' && !e.target.closest('a')) {
+          e.preventDefault();
+          checkAnswer();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

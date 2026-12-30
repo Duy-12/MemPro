@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13 · Forgot password — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Brand Showcase Panel -->
+    <section class="lg:col-span-5 bg-spotlight text-on-spotlight p-8 lg:p-12 flex flex-col justify-between gap-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-spotlight leading-tight">EduPath AI</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-primary-border uppercase tracking-wider">STUDY WORKSPACE</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6 max-w-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-border uppercase">KHÔI PHỤC TÀI KHOẢN</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-spotlight text-balance">Lấy lại quyền truy cập nhanh chóng.</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-outline-strong text-pretty">
+          Toàn bộ lộ trình môn học, chuỗi ngày ôn tập và dữ liệu thẻ ghi nhớ SM-2 của bạn vẫn được bảo toàn an toàn.
+        </p>
+
+        <!-- Recovery steps visual -->
+        <div class="rounded-xl bg-primary-deep/40 border border-primary-glow/30 p-5 flex flex-col gap-3.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary-border">Quy trình 3 bước bảo mật</span>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <span class="font-body text-body-sm text-outline-strong">Xác nhận email sinh viên đã đăng ký</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <span class="font-body text-body-sm text-outline-strong">Nhập mã OTP 6 chữ số từ hộp thư</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-success-bright text-spotlight font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <span class="font-body text-body-sm text-outline-strong">Đặt mật khẩu mới và tiếp tục học</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 text-outline-strong font-body text-body-sm">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-success-bright" aria-hidden="true">lock_reset</span>
+          <span>Mã OTP hiệu lực trong 10 phút</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Right Recovery Form Panel -->
+    <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-12 bg-surface">
+      <div class="w-full max-w-[460px] flex flex-col gap-6">
+        <a href="../11-sign-in/SignIn.html" class="self-start inline-flex items-center gap-2 font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Quay lại đăng nhập</span>
+        </a>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-7 flex flex-col gap-5">
+          <!-- Step indicator -->
+          <div class="flex items-center justify-between gap-2">
+            <span id="recovery-step-label" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">BƯỚC 1 / 3 · XÁC MINH EMAIL</span>
+            <div class="flex items-center gap-1.5">
+              <span id="step-dot-1" class="w-6 h-1.5 rounded-full bg-primary"></span>
+              <span id="step-dot-2" class="w-6 h-1.5 rounded-full bg-surface-container"></span>
+              <span id="step-dot-3" class="w-6 h-1.5 rounded-full bg-surface-container"></span>
+            </div>
+          </div>
+
+          <div id="recovery-status" hidden role="status" class="rounded-md px-4 py-3 flex items-center gap-2.5 font-body text-body-sm"></div>
+
+          <!-- Step 1: Request OTP -->
+          <form id="step-1-form" class="flex flex-col gap-4" novalidate>
+            <header class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Quên mật khẩu?</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Nhập email đã đăng ký để nhận mã xác thực 6 chữ số.</p>
+            </header>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="recovery-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email sinh viên</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+                <input id="recovery-email" type="email" value="student@university.edu.vn" placeholder="name@university.edu.vn" required class="w-full h-11 pl-10 pr-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+              <span id="recovery-email-error" hidden class="font-body text-body-sm text-error">Vui lòng nhập địa chỉ email hợp lệ.</span>
+            </div>
+
+            <button type="submit" id="send-otp-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-11 inline-flex items-center justify-center gap-2 px-5 rounded-md bg-primary text-on-primary hover:bg-primary-deep transition-colors duration-state-change">
+              <span id="send-otp-label" data-design-text-token="label-lg" class="font-label text-label-lg">Gửi mã xác nhận</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+
+          <!-- Step 2: Verify OTP & Set New Password -->
+          <form id="step-2-form" hidden class="flex flex-col gap-4" novalidate>
+            <header class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Đặt lại mật khẩu</h2>
+              <p id="otp-sent-note" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Nhập mã OTP 6 chữ số đã gửi tới email của bạn.</p>
+            </header>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="recovery-otp" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mã xác thực (OTP)</label>
+              <input id="recovery-otp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-mono text-mono-md text-on-surface tracking-widest text-center focus:border-primary focus:ring-1 focus:ring-primary">
+              <span id="recovery-otp-error" hidden class="font-body text-body-sm text-error">Vui lòng nhập đủ 6 chữ số OTP.</span>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="new-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mật khẩu mới</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="new-password" type="password" placeholder="Tối thiểu 6 ký tự" class="w-full h-11 pl-10 pr-11 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <button type="button" id="toggle-new-pw" aria-label="Hiện hoặc ẩn mật khẩu mới" class="w-9 h-9 rounded-md text-on-surface-variant hover:text-on-surface flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2">
+                  <span id="toggle-new-pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="confirm-new-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Xác nhận mật khẩu mới</label>
+              <input id="confirm-new-password" type="password" placeholder="Nhập lại mật khẩu mới" class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <span id="confirm-new-error" hidden class="font-body text-body-sm text-error">Mật khẩu xác nhận chưa khớp hoặc dưới 6 ký tự.</span>
+            </div>
+
+            <div class="flex items-center gap-3 pt-1">
+              <button type="button" id="back-to-step-1" class="h-11 px-4 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label text-label-lg transition-colors duration-state-change">Quay lại</button>
+              <button type="submit" id="reset-pw-btn" class="flex-1 h-11 inline-flex items-center justify-center gap-2 px-5 rounded-md bg-primary text-on-primary hover:bg-primary-deep font-label text-label-lg transition-colors duration-state-change">
+                <span>Cập nhật mật khẩu</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Step 3: Done -->
+          <div id="step-3-done" hidden class="flex flex-col items-center text-center gap-4 py-3">
+            <div class="w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[26px]" aria-hidden="true">check_circle</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Đặt lại mật khẩu thành công</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bạn có thể sử dụng mật khẩu mới để đăng nhập vào Study Workspace ngay bây giờ.</p>
+            </div>
+            <a href="../11-sign-in/SignIn.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-11 inline-flex items-center justify-center gap-2 px-5 rounded-md bg-primary text-on-primary hover:bg-primary-deep font-label text-label-lg transition-colors duration-state-change">
+              <span>Đăng nhập ngay</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const stepLabel = document.getElementById('recovery-step-label');
+      const dot1 = document.getElementById('step-dot-1');
+      const dot2 = document.getElementById('step-dot-2');
+      const dot3 = document.getElementById('step-dot-3');
+      const statusBox = document.getElementById('recovery-status');
+
+      const step1Form = document.getElementById('step-1-form');
+      const step2Form = document.getElementById('step-2-form');
+      const step3Done = document.getElementById('step-3-done');
+
+      const emailInput = document.getElementById('recovery-email');
+      const emailErr = document.getElementById('recovery-email-error');
+      const otpNote = document.getElementById('otp-sent-note');
+      const otpInput = document.getElementById('recovery-otp');
+      const otpErr = document.getElementById('recovery-otp-error');
+      const newPwInput = document.getElementById('new-password');
+      const confirmPwInput = document.getElementById('confirm-new-password');
+      const confirmErr = document.getElementById('confirm-new-error');
+      const toggleNewPw = document.getElementById('toggle-new-pw');
+      const toggleNewPwIcon = document.getElementById('toggle-new-pw-icon');
+      const backStep1Btn = document.getElementById('back-to-step-1');
+
+      function showStatus(type, msg) {
+        statusBox.hidden = false;
+        statusBox.className = 'rounded-md px-4 py-3 flex items-center gap-2.5 font-body text-body-sm ' +
+          (type === 'error' ? 'bg-error-container text-on-error-container' : 'bg-primary-container text-on-primary-container');
+        statusBox.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' +
+          (type === 'error' ? 'error' : 'info') + '</span><span>' + msg + '</span>';
+      }
+
+      function goToStep(step) {
+        statusBox.hidden = true;
+        step1Form.hidden = step !== 1;
+        step2Form.hidden = step !== 2;
+        step3Done.hidden = step !== 3;
+
+        dot1.className = 'w-6 h-1.5 rounded-full ' + (step >= 1 ? 'bg-primary' : 'bg-surface-container');
+        dot2.className = 'w-6 h-1.5 rounded-full ' + (step >= 2 ? 'bg-primary' : 'bg-surface-container');
+        dot3.className = 'w-6 h-1.5 rounded-full ' + (step >= 3 ? 'bg-success-bright' : 'bg-surface-container');
+
+        if (step === 1) stepLabel.textContent = 'BƯỚC 1 / 3 · XÁC MINH EMAIL';
+        if (step === 2) stepLabel.textContent = 'BƯỚC 2 / 3 · MÃ OTP & MẬT KHẨU MỚI';
+        if (step === 3) stepLabel.textContent = 'BƯỚC 3 / 3 · HOÀN TẤT';
+      }
+
+      step1Form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        emailErr.hidden = valid;
+        if (!valid) {
+          showStatus('error', 'Vui lòng kiểm tra lại địa chỉ email.');
+          return;
+        }
+        otpNote.textContent = 'Nhập mã OTP 6 chữ số đã gửi tới ' + emailInput.value.trim() + '.';
+        goToStep(2);
+      });
+
+      toggleNewPw.addEventListener('click', function () {
+        const isPw = newPwInput.type === 'password';
+        newPwInput.type = isPw ? 'text' : 'password';
+        toggleNewPwIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+
+      backStep1Btn.addEventListener('click', function () {
+        goToStep(1);
+      });
+
+      step2Form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const otpValid = /^\d{6}$/.test(otpInput.value.trim());
+        const pwValid = newPwInput.value.length >= 6 && confirmPwInput.value === newPwInput.value;
+        otpErr.hidden = otpValid;
+        confirmErr.hidden = pwValid;
+
+        if (!otpValid || !pwValid) {
+          showStatus('error', 'Vui lòng nhập đúng mã OTP 6 số và mật khẩu mới khớp nhau.');
+          return;
+        }
+        goToStep(3);
+      });
+    })();
+  </script>
+
+
+</body></html>

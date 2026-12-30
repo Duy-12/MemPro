@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 · Course dashboard — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Workspace navigation -->
+    <aside class="w-[232px] shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">EduPath AI</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase tracking-wider">STUDY WORKSPACE</span>
+          </div>
+        </div>
+
+        <!-- Nav group -->
+        <div class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase px-3 pb-1">WORKSPACE</span>
+          <nav class="flex flex-col gap-1" aria-label="Workspace navigation">
+            <a href="../01-course-dashboard/CourseDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary-container text-on-primary-container">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My courses</span>
+            </a>
+            <a href="../03-course-learning-path/CourseLearningPath.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">alt_route</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning path</span>
+            </a>
+            <a href="../05-flashcard-front/FlashcardFront.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">style</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Review queue</span>
+              </span>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">7</span>
+              </span>
+            </a>
+            <a href="../04-ai-provider-settings/AiProviderSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">AI settings</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Profile footer -->
+      <div class="pt-4 border-t border-outline-variant flex items-center gap-3 px-2">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Student workspace</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">University learner</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Workspace status bar -->
+      <header class="h-[72px] bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">WORKSPACE /</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">My courses</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warning-container text-on-warning-container tabular-nums">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_fire_department</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">7 day streak</span>
+          </span>
+          <span data-component-id="badge-xp" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">1,840 XP</span>
+          </span>
+          <a href="../04-ai-provider-settings/AiProviderSettings.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Ollama Local</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Workspace content -->
+      <main class="flex-1 p-8 flex flex-col gap-8 max-w-[1208px]">
+        <!-- Page header -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">YOUR STUDY WORKSPACE</span>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">My courses</h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Pick up where you left off, or turn new material into a learning path.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <a href="../02-upload-material/UploadMaterial.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Upload material</span>
+            </a>
+            <button id="new-course-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-deep transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">New course</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily review spotlight -->
+        <section class="bg-spotlight text-on-spotlight rounded-xl border border-primary-deep overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-7 p-7 flex flex-col items-start gap-3">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-border uppercase">DAILY REVIEW / SPACED REPETITION</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-spotlight text-balance">A little practice goes a long way.</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-outline-strong">7 skills are due for review. Strengthen what you’ve already learned.</p>
+            <a href="../05-flashcard-front/FlashcardFront.html" class="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-surface-container-lowest text-on-surface hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Review due skills</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+          <div class="lg:col-span-5 h-[216px] flex items-center justify-center p-4" aria-hidden="true">
+            <svg viewBox="0 0 420 180" class="w-full h-full max-w-[420px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M30 130 C 110 40, 170 150, 230 90 C 290 30, 340 120, 395 60" stroke="#4F46E5" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"></path>
+              <circle cx="80" cy="86" r="18" fill="#373176" stroke="#8175ED" stroke-width="2"></circle>
+              <circle cx="80" cy="86" r="6" fill="#C9C4FF"></circle>
+              <circle cx="230" cy="90" r="34" fill="#4F46E5" fill-opacity="0.28"></circle>
+              <circle cx="230" cy="90" r="24" fill="#4F46E5" stroke="#C9C4FF" stroke-width="2.5"></circle>
+              <path d="M222 90 L228 96 L240 83" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="350" cy="84" r="16" fill="#373176" stroke="#8175ED" stroke-width="2"></circle>
+              <circle cx="350" cy="84" r="5" fill="#10B981"></circle>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Enrolled courses -->
+        <section class="flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Your enrolled courses</h2>
+            <span id="courses-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tabular-nums">03 COURSES</span>
+          </div>
+
+          <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+            <!-- Course 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-12 h-12 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="font-headline text-headline-md">⌘</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">COMPUTER SCIENCE</span>
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Hệ điều hành - 841040</h3>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Course mastery</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">64%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full rounded-full bg-success-bright w-[64%]"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container tabular-nums">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">3 cracked skills</span>
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">960 XP</span>
+                  </span>
+                </div>
+              </div>
+
+              <footer class="pt-3.5 border-t border-outline-variant">
+                <a href="../03-course-learning-path/CourseLearningPath.html" class="flex items-center justify-between text-primary hover:text-primary-deep transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue course</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Course 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-12 h-12 rounded-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="font-headline text-headline-md">∫</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">MATHEMATICS</span>
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Giải tích 2</h3>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Course mastery</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">42%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full rounded-full bg-success-bright w-[42%]"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container tabular-nums">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">2 cracked skills</span>
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">540 XP</span>
+                  </span>
+                </div>
+              </div>
+
+              <footer class="pt-3.5 border-t border-outline-variant">
+                <a href="../05-flashcard-front/FlashcardFront.html" class="flex items-center justify-between text-primary hover:text-primary-deep transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue course</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Course 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-12 h-12 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                    <span class="font-headline text-headline-md">↗</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">ECONOMICS</span>
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kinh tế lượng</h3>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Course mastery</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">28%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full rounded-full bg-success-bright w-[28%]"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container tabular-nums">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">2 cracked skills</span>
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container tabular-nums">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">340 XP</span>
+                  </span>
+                </div>
+              </div>
+
+              <footer class="pt-3.5 border-t border-outline-variant">
+                <a href="../03-course-learning-path/CourseLearningPath.html" class="flex items-center justify-between text-primary hover:text-primary-deep transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue course</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- Import guidance bar -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Build a course from your own notes.</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Import slides, PDFs, documents, or images to create practice lessons.</span>
+            </div>
+          </div>
+          <a href="../02-upload-material/UploadMaterial.html" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-deep transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Upload material</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">north_east</span>
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Course Modal -->
+  <div id="new-course-modal" hidden class="fixed inset-0 z-40 bg-spotlight/55 flex items-center justify-center p-6">
+    <section role="dialog" aria-modal="true" aria-labelledby="new-course-title" class="w-full max-w-[480px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col gap-5 shadow-xl">
+      <header class="flex items-start justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">CREATE COURSE</span>
+          <h2 id="new-course-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">New study course</h2>
+        </div>
+        <button id="close-new-course-btn" type="button" aria-label="Close modal" class="w-9 h-9 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="new-course-form" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="new-course-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Course title</label>
+          <input id="new-course-name" type="text" required placeholder="e.g. Cấu trúc dữ liệu &amp; Giải thuật" class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="new-course-subject" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Subject</label>
+          <select id="new-course-subject" class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="COMPUTER SCIENCE">Computer Science</option>
+            <option value="MATHEMATICS">Mathematics</option>
+            <option value="ECONOMICS">Economics</option>
+          </select>
+        </div>
+        <footer class="pt-2 flex items-center justify-end gap-3">
+          <button id="cancel-new-course-btn" type="button" class="px-4 py-2.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label text-label-lg">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-deep font-label text-label-lg">Create course</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const openBtn = document.getElementById('new-course-btn');
+      const modal = document.getElementById('new-course-modal');
+      const closeBtn = document.getElementById('close-new-course-btn');
+      const cancelBtn = document.getElementById('cancel-new-course-btn');
+      const form = document.getElementById('new-course-form');
+      const nameInput = document.getElementById('new-course-name');
+      const subjectSelect = document.getElementById('new-course-subject');
+      const coursesGrid = document.getElementById('courses-grid');
+      const coursesCount = document.getElementById('courses-count');
+
+      function openModal() {
+        modal.hidden = false;
+        nameInput.focus();
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        form.reset();
+      }
+
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      cancelBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = nameInput.value.trim();
+        if (!title) return;
+        const subject = subjectSelect.value;
+
+        const card = document.createElement('article');
+        card.className = 'h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-5';
+        card.innerHTML =
+          '<div class="flex flex-col gap-4">' +
+            '<div class="flex items-center gap-3.5">' +
+              '<div class="w-12 h-12 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><span class="font-headline text-headline-md">✦</span></div>' +
+              '<div class="flex flex-col gap-0.5 min-w-0">' +
+                '<span class="font-label text-label-xs text-on-surface-variant uppercase">' + subject + '</span>' +
+                '<h3 class="font-title text-title-lg text-on-surface"></h3>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-col gap-2">' +
+              '<div class="flex items-center justify-between">' +
+                '<span class="font-body text-body-sm text-on-surface-variant">Course mastery</span>' +
+                '<span class="font-label text-label-lg text-on-surface tabular-nums">0%</span>' +
+              '</div>' +
+              '<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full bg-success-bright w-0"></div></div>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container tabular-nums"><span class="font-label text-label-md">New course</span></span>' +
+              '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container tabular-nums"><span class="font-label text-label-md">0 XP</span></span>' +
+            '</div>' +
+          '</div>' +
+          '<footer class="pt-3.5 border-t border-outline-variant">' +
+            '<a href="../02-upload-material/UploadMaterial.html" class="flex items-center justify-between text-primary hover:text-primary-deep transition-colors duration-state-change">' +
+              '<span class="font-label text-label-lg">Upload first material</span>' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>' +
+            '</a>' +
+          '</footer>';
+        card.querySelector('h3').textContent = title;
+
+        coursesGrid.appendChild(card);
+        const total = coursesGrid.children.length;
+        coursesCount.textContent = String(total).padStart(2, '0') + ' COURSES';
+        closeModal();
+      });
+    })();
+  </script>
+
+
+</body></html>

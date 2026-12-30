@@ -1,0 +1,484 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 · Course learning path — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Workspace navigation -->
+    <aside class="w-[232px] shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">EduPath AI</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">STUDY WORKSPACE</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase px-3 pb-1">WORKSPACE</span>
+          <nav class="flex flex-col gap-1" aria-label="Workspace navigation">
+            <a href="../01-course-dashboard/CourseDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My courses</span>
+            </a>
+            <a href="../03-course-learning-path/CourseLearningPath.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary-container text-on-primary-container">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">alt_route</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning path</span>
+            </a>
+            <a href="../05-flashcard-front/FlashcardFront.html" class="flex items-center justify-between px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">style</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Review queue</span>
+              </span>
+              <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">7</span>
+            </a>
+            <a href="../04-ai-provider-settings/AiProviderSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">AI settings</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-outline-variant flex items-center gap-3 px-2">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Student workspace</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">University learner</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-[72px] bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">WORKSPACE /</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Learning path</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_fire_department</span>
+            <span>7 day streak</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+            <span>1,840 XP</span>
+          </span>
+          <a href="../04-ai-provider-settings/AiProviderSettings.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span>Ollama Local</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-8 flex flex-col gap-6 max-w-[1208px]">
+        <!-- Page header -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">MY COURSES / COURSE PATH</span>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Hệ điều hành - 841040</h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Master one concept at a time, then take on the unit boss.</p>
+          </div>
+          <button id="toggle-edit-order" type="button" role="switch" aria-checked="true" class="inline-flex items-center gap-3 px-4 py-2.5 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Edit order (drag &amp; drop)</span>
+            <span id="edit-order-track" class="w-10 h-5 rounded-full bg-primary p-0.5 flex items-center justify-end transition-all duration-state-change">
+              <span class="w-4 h-4 rounded-full bg-surface-container-lowest"></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Skill tree + Preview grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Winding skill tree -->
+          <section class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-6">
+            <!-- Unit 1 Header -->
+            <div class="rounded-lg bg-primary text-on-primary px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] opacity-80" aria-hidden="true">drag_indicator</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase opacity-80">UNIT 1</span>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Tiến trình &amp; Luồng</h2>
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-primary-deep text-on-primary tabular-nums">2 / 4 mastered</span>
+            </div>
+
+            <!-- Unit 1 Winding Nodes -->
+            <div class="flex flex-col items-center gap-5 py-2">
+              <!-- Node 1: Tiến trình (Legendary) -->
+              <div data-lesson="tien-trinh" role="button" tabindex="0" class="skill-node flex items-center gap-4 -translate-x-10 cursor-pointer rounded-lg px-2 py-1 hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="drag-handle material-symbols-outlined text-[16px] text-outline" aria-hidden="true">drag_indicator</span>
+                <div class="w-14 h-14 rounded-full bg-warning-container border-2 border-warning border-b-4 flex items-center justify-center text-warning">
+                  <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Tiến trình</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Legendary · ★★★ 3/3</span>
+                </div>
+              </div>
+
+              <!-- Node 2: Luồng (Cracked) -->
+              <div data-lesson="luong" role="button" tabindex="0" class="skill-node flex items-center gap-4 translate-x-12 cursor-pointer rounded-lg px-2 py-1 hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="drag-handle material-symbols-outlined text-[16px] text-outline" aria-hidden="true">drag_indicator</span>
+                <div class="w-14 h-14 rounded-full bg-warning-container border-2 border-warning border-b-4 flex items-center justify-center text-warning">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bolt</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Luồng</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Spaced repetition due</span>
+                </div>
+                <a href="../05-flashcard-front/FlashcardFront.html" class="px-3 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/30 font-label text-label-md hover:opacity-90">Repair Skill</a>
+              </div>
+
+              <!-- Node 3: Lập lịch CPU (Active selected) -->
+              <div data-lesson="lap-lich-cpu" role="button" tabindex="0" class="skill-node flex items-center gap-4 -translate-x-12 cursor-pointer rounded-lg px-2 py-1 hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="drag-handle material-symbols-outlined text-[16px] text-outline" aria-hidden="true">drag_indicator</span>
+                <div class="relative flex flex-col items-center">
+                  <span class="mb-1.5 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container border border-primary-border font-label text-label-xs uppercase">START</span>
+                  <div class="p-1.5 rounded-full bg-primary-container border border-primary-border">
+                    <div class="w-14 h-14 rounded-full bg-primary border-b-4 border-primary-deep flex items-center justify-center text-on-primary">
+                      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">play_arrow</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-0.5 pt-4">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Lập lịch CPU</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Selected lesson</span>
+                </div>
+              </div>
+
+              <!-- Node 4: Unit 1 Boss -->
+              <div data-lesson="unit-1-boss" role="button" tabindex="0" class="skill-node flex items-center gap-4 translate-x-4 cursor-pointer rounded-lg px-2 py-1 hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="drag-handle material-symbols-outlined text-[16px] text-outline" aria-hidden="true">drag_indicator</span>
+                <div class="w-16 h-16 rounded-full bg-spotlight border-b-4 border-primary-deep flex items-center justify-center text-on-spotlight">
+                  <span class="material-symbols-outlined text-[26px]" aria-hidden="true">emoji_events</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Unit 1 Boss</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Checkpoint challenge</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unit 2 Header -->
+            <div class="rounded-lg bg-surface-container text-on-surface px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">drag_indicator</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">UNIT 2</span>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Quản lý bộ nhớ</h2>
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant tabular-nums">0 / 3 mastered</span>
+            </div>
+
+            <!-- Unit 2 Locked Nodes -->
+            <div class="flex flex-col items-center gap-4 py-1">
+              <div class="flex items-center gap-4 -translate-x-8">
+                <div class="w-12 h-12 rounded-full bg-surface-container border border-outline-strong flex items-center justify-center text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+                </div>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant">Phân trang</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Locked</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 translate-x-10">
+                <div class="w-12 h-12 rounded-full bg-surface-container border border-outline-strong flex items-center justify-center text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+                </div>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant">Bộ nhớ ảo</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Locked</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-surface-container border border-outline-strong flex items-center justify-center text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock</span>
+                </div>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant">Unit 2 Boss</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Locked checkpoint</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right column: Preview + Legend -->
+          <div class="lg:col-span-4 flex flex-col gap-5">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">LESSON PREVIEW / UNIT 1</span>
+                <h2 id="preview-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Lập lịch CPU</h2>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span id="preview-difficulty" class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-sm tabular-nums">DIFFICULTY 2 / 3</span>
+                  <span id="preview-xp" class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">+ 40 XP</span>
+                </div>
+              </div>
+
+              <div class="border-t border-outline-variant pt-4 flex flex-col gap-3">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Theory summary</h3>
+                <p id="preview-summary" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">CPU scheduling chooses which ready process gets the next turn on the CPU.</p>
+                <div class="flex flex-col gap-1">
+                  <span id="preview-sub-title" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Round Robin</span>
+                  <p id="preview-sub-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Each process receives a fixed time quantum and re-enters the queue if unfinished.</p>
+                </div>
+                <div class="rounded-md bg-primary-container px-4 py-3 text-center">
+                  <span id="preview-formula" class="font-mono text-mono-md text-on-primary-container">Tₜᵤᵣₙ = Tfinish − Tarrival</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3 pt-1">
+                <span id="preview-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center tabular-nums">8 questions · About 5 minutes</span>
+                <a href="../05-flashcard-front/FlashcardFront.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-deep transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Lesson</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Map legend -->
+            <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Map legend</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ready</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success-bright"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Legendary</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-warning"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Review due</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-outline-strong"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Locked</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const editToggle = document.getElementById('toggle-edit-order');
+      const editTrack = document.getElementById('edit-order-track');
+      const dragHandles = document.querySelectorAll('.drag-handle');
+      const nodes = document.querySelectorAll('.skill-node');
+
+      const previewTitle = document.getElementById('preview-title');
+      const previewDifficulty = document.getElementById('preview-difficulty');
+      const previewXp = document.getElementById('preview-xp');
+      const previewSummary = document.getElementById('preview-summary');
+      const previewSubTitle = document.getElementById('preview-sub-title');
+      const previewSubDesc = document.getElementById('preview-sub-desc');
+      const previewFormula = document.getElementById('preview-formula');
+      const previewMeta = document.getElementById('preview-meta');
+
+      const lessons = {
+        'tien-trinh': {
+          title: 'Tiến trình',
+          difficulty: 'DIFFICULTY 1 / 3',
+          xp: '+ 30 XP',
+          summary: 'A process is a program in execution, complete with its own address space and PCB.',
+          subTitle: 'Process States',
+          subDesc: 'Processes transition between New, Ready, Running, Waiting, and Terminated.',
+          formula: 'PCB = { PID, State, PC, Registers }',
+          meta: '6 questions · About 4 minutes'
+        },
+        'luong': {
+          title: 'Luồng',
+          difficulty: 'DIFFICULTY 2 / 3',
+          xp: '+ 35 XP',
+          summary: 'Threads share code, data, and open files within a process while keeping separate stacks.',
+          subTitle: 'Context Switch',
+          subDesc: 'Switching threads within the same process avoids invalidating the address space.',
+          formula: 'Tswitch(thread) ≪ Tswitch(process)',
+          meta: '7 questions · About 4 minutes'
+        },
+        'lap-lich-cpu': {
+          title: 'Lập lịch CPU',
+          difficulty: 'DIFFICULTY 2 / 3',
+          xp: '+ 40 XP',
+          summary: 'CPU scheduling chooses which ready process gets the next turn on the CPU.',
+          subTitle: 'Round Robin',
+          subDesc: 'Each process receives a fixed time quantum and re-enters the queue if unfinished.',
+          formula: 'Tₜᵤᵣₙ = Tfinish − Tarrival',
+          meta: '8 questions · About 5 minutes'
+        },
+        'unit-1-boss': {
+          title: 'Unit 1 Boss',
+          difficulty: 'DIFFICULTY 3 / 3',
+          xp: '+ 80 XP',
+          summary: 'Combine process states, multithreading, and scheduling algorithms under timed constraints.',
+          subTitle: 'Boss Checkpoint',
+          subDesc: 'Score at least 80% with 5 hearts to unlock Unit 2: Quản lý bộ nhớ.',
+          formula: 'Avg Wait = Σ(Tstart − Tarrival) / n',
+          meta: '12 questions · About 8 minutes'
+        }
+      };
+
+      editToggle.addEventListener('click', () => {
+        const checked = editToggle.getAttribute('aria-checked') === 'true';
+        const next = !checked;
+        editToggle.setAttribute('aria-checked', String(next));
+        editTrack.className = next
+          ? 'w-10 h-5 rounded-full bg-primary p-0.5 flex items-center justify-end transition-all duration-state-change'
+          : 'w-10 h-5 rounded-full bg-outline-strong p-0.5 flex items-center justify-start transition-all duration-state-change';
+        dragHandles.forEach((h) => h.classList.toggle('opacity-20', !next));
+      });
+
+      function selectLesson(id) {
+        const data = lessons[id];
+        if (!data) return;
+        previewTitle.textContent = data.title;
+        previewDifficulty.textContent = data.difficulty;
+        previewXp.textContent = data.xp;
+        previewSummary.textContent = data.summary;
+        previewSubTitle.textContent = data.subTitle;
+        previewSubDesc.textContent = data.subDesc;
+        previewFormula.textContent = data.formula;
+        previewMeta.textContent = data.meta;
+        nodes.forEach((n) => {
+          n.classList.toggle('ring-2', n.dataset.lesson === id);
+          n.classList.toggle('ring-primary/30', n.dataset.lesson === id);
+        });
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          selectLesson(node.dataset.lesson);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectLesson(node.dataset.lesson);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

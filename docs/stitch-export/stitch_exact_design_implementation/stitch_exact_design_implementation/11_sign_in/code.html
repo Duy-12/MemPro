@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11 · Sign in — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Brand Showcase Panel -->
+    <section class="lg:col-span-5 bg-spotlight text-on-spotlight p-8 lg:p-12 flex flex-col justify-between gap-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-spotlight leading-tight">EduPath AI</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-primary-border uppercase tracking-wider">STUDY WORKSPACE</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6 max-w-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-border uppercase">SPACED REPETITION &amp; FEYNMAN AI</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-spotlight text-balance">Học sâu hơn, nhớ lâu hơn mỗi ngày.</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-outline-strong text-pretty">
+          Biến giáo trình PDF và ghi chú bài giảng thành lộ trình kỹ năng tương tác, thẻ ghi nhớ SM-2 và bài tập chấm điểm bằng AI.
+        </p>
+
+        <!-- Learning checkpoints visual -->
+        <div class="rounded-xl bg-primary-deep/40 border border-primary-glow/30 p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary-border">Tiến độ mẫu · Hệ điều hành</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">64% mastery</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-success-bright text-spotlight flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </div>
+            <div class="flex-1 h-1 rounded-full bg-primary"></div>
+            <div class="w-10 h-10 rounded-full bg-primary text-on-primary border-2 border-primary-border flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+            </div>
+            <div class="flex-1 h-1 rounded-full bg-primary-deep"></div>
+            <div class="w-10 h-10 rounded-full bg-primary-deep text-primary-border flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emoji_events</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-outline-strong font-body text-body-sm">
+            <span>Tiến trình</span>
+            <span>Lập lịch CPU</span>
+            <span>Unit 1 Boss</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 text-outline-strong font-body text-body-sm">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-success-bright" aria-hidden="true">verified_user</span>
+          <span>Hỗ trợ Ollama Local bảo mật</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-primary-border" aria-hidden="true">functions</span>
+          <span>Nhận diện công thức LaTeX</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Right Auth Form Panel -->
+    <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-12 bg-surface">
+      <div class="w-full max-w-[460px] flex flex-col gap-6">
+        <!-- Segmented Switcher -->
+        <div class="grid grid-cols-2 p-1 rounded-lg bg-surface-container border border-outline-variant">
+          <a href="../11-sign-in/SignIn.html" aria-current="page" class="py-2.5 px-4 rounded-md bg-surface-container-lowest text-on-surface text-center font-label text-label-lg border border-outline-variant">Đăng nhập</a>
+          <a href="../12-sign-up/SignUp.html" class="py-2.5 px-4 rounded-md text-on-surface-variant hover:text-on-surface text-center font-label text-label-lg transition-colors duration-state-change">Đăng ký tài khoản</a>
+        </div>
+
+        <!-- Form Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-7 flex flex-col gap-5">
+          <header class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">CHÀO MỪNG TRỞ LẠI</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Đăng nhập vào EduPath AI</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tiếp tục chuỗi học tập và hàng đợi ôn tập SM-2 của bạn.</p>
+          </header>
+
+          <!-- Status Banner (hidden by default, toggled via JS) -->
+          <div id="signin-status" hidden role="status" class="rounded-md px-4 py-3 flex items-center gap-2.5 font-body text-body-sm"></div>
+
+          <form id="signin-form" class="flex flex-col gap-4" novalidate>
+            <!-- Email -->
+            <div class="flex flex-col gap-1.5">
+              <label for="signin-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email sinh viên</label>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+                <input id="signin-email" name="email" type="email" autocomplete="email" value="student@university.edu.vn" placeholder="name@university.edu.vn" required class="w-full h-11 pl-10 pr-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+              </div>
+              <span id="signin-email-error" hidden class="font-body text-body-sm text-error">Vui lòng nhập địa chỉ email hợp lệ.</span>
+            </div>
+
+            <!-- Password -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="signin-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mật khẩu</label>
+                <a href="../13-forgot-password/ForgotPassword.html" id="forgot-btn" class="font-label text-label-md text-primary hover:text-primary-deep transition-colors">Quên mật khẩu?</a>
+              </div>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="signin-password" name="password" type="password" autocomplete="current-password" value="edupath2026" placeholder="Nhập mật khẩu của bạn" required class="w-full h-11 pl-10 pr-11 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+                <button type="button" id="toggle-signin-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="w-9 h-9 rounded-md text-on-surface-variant hover:text-on-surface flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2">
+                  <span class="material-symbols-outlined text-[18px]" id="toggle-signin-pw-icon" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <span id="signin-pw-error" hidden class="font-body text-body-sm text-error">Mật khẩu phải có ít nhất 6 ký tự.</span>
+            </div>
+
+            <!-- Remember me -->
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded border-outline-strong text-primary focus:ring-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ghi nhớ phiên đăng nhập trên thiết bị này</span>
+            </label>
+
+            <!-- Submit -->
+            <button type="submit" id="signin-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-11 rounded-md bg-primary text-on-primary hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 inline-flex items-center justify-center gap-2 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg" id="signin-submit-label">Đăng nhập</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-px bg-outline-variant"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">HOẶC TIẾP TỤC VỚI</span>
+            <div class="flex-1 h-px bg-outline-variant"></div>
+          </div>
+
+          <!-- Social Auth -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-social="Google" class="social-auth-btn h-11 px-4 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface inline-flex items-center justify-center gap-2 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_circle</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Google</span>
+            </button>
+            <button type="button" data-social="GitHub" class="social-auth-btn h-11 px-4 rounded-md border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface inline-flex items-center justify-center gap-2 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">code</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">GitHub</span>
+            </button>
+          </div>
+        </article>
+
+        <p class="text-center font-body text-body-sm text-on-surface-variant">
+          Chưa có tài khoản?
+          <a href="../12-sign-up/SignUp.html" class="font-label text-label-lg text-primary hover:text-primary-deep ml-1">Đăng ký ngay</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('signin-form');
+      const emailInput = document.getElementById('signin-email');
+      const pwInput = document.getElementById('signin-password');
+      const emailErr = document.getElementById('signin-email-error');
+      const pwErr = document.getElementById('signin-pw-error');
+      const statusBox = document.getElementById('signin-status');
+      const toggleBtn = document.getElementById('toggle-signin-pw');
+      const toggleIcon = document.getElementById('toggle-signin-pw-icon');
+      const submitBtn = document.getElementById('signin-submit');
+      const submitLabel = document.getElementById('signin-submit-label');
+      const forgotBtn = document.getElementById('forgot-btn');
+
+      function showStatus(type, message) {
+        statusBox.hidden = false;
+        statusBox.className = 'rounded-md px-4 py-3 flex items-center gap-2.5 font-body text-body-sm ' +
+          (type === 'success'
+            ? 'bg-success-container text-on-success-container'
+            : type === 'info'
+            ? 'bg-primary-container text-on-primary-container'
+            : 'bg-error-container text-on-error-container');
+        statusBox.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' +
+          (type === 'success' ? 'check_circle' : type === 'info' ? 'info' : 'error') +
+          '</span><span>' + message + '</span>';
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        const isPw = pwInput.type === 'password';
+        pwInput.type = isPw ? 'text' : 'password';
+        toggleIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+
+      forgotBtn.addEventListener('click', function () {
+        const mail = emailInput.value.trim() || 'email của bạn';
+        showStatus('info', 'Liên kết đặt lại mật khẩu đã được gửi tới ' + mail + '.');
+      });
+
+      document.querySelectorAll('.social-auth-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showStatus('info', 'Đang kết nối tài khoản ' + btn.dataset.social + '...');
+        });
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        const pwValid = pwInput.value.length >= 6;
+        emailErr.hidden = emailValid;
+        pwErr.hidden = pwValid;
+
+        if (!emailValid || !pwValid) {
+          showStatus('error', 'Vui lòng kiểm tra lại email và mật khẩu.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitLabel.textContent = 'Đang đăng nhập...';
+        setTimeout(function () {
+          submitBtn.disabled = false;
+          submitLabel.textContent = 'Đăng nhập';
+          statusBox.hidden = false;
+          statusBox.className = 'rounded-md px-4 py-3 flex items-center justify-between gap-2.5 font-body text-body-sm bg-success-container text-on-success-container';
+          statusBox.innerHTML = '<span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span><span>Đăng nhập thành công!</span></span><a href="../01-course-dashboard/CourseDashboard.html" class="font-label text-label-md underline shrink-0">Vào Study Workspace →</a>';
+        }, 450);
+      });
+    })();
+  </script>
+
+
+</body></html>

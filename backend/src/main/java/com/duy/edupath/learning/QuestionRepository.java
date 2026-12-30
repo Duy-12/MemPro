@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface QuestionRepository extends JpaRepository<Question, UUID> {
 
     List<Question> findAllByNodeId(UUID nodeId);
+
+    List<Question> findAllByNodeIdIn(List<UUID> nodeIds);
 }

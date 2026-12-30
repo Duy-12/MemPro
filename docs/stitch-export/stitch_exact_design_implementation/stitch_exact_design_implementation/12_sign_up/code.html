@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12 · Sign up — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Brand Showcase Panel -->
+    <section class="lg:col-span-5 bg-spotlight text-on-spotlight p-8 lg:p-12 flex flex-col justify-between gap-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-spotlight leading-tight">EduPath AI</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-primary-border uppercase tracking-wider">STUDY WORKSPACE</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6 max-w-md">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-border uppercase">KHỞI TẠO KHÔNG GIAN HỌC TẬP</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-spotlight text-balance">Xây dựng lộ trình học tập cá nhân hóa.</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-outline-strong text-pretty">
+          Tạo tài khoản miễn phí để tải lên slide bài giảng, luyện tập flashcard SM-2 và nhận phản hồi Feynman tức thì.
+        </p>
+
+        <div class="flex flex-col gap-3">
+          <div class="rounded-lg bg-primary-deep/40 border border-primary-glow/30 p-4 flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-success-bright mt-0.5" aria-hidden="true">auto_awesome</span>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-spotlight">Tạo cây kỹ năng tự động</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline-strong">Chuyển PDF, DOCX, PPTX thành các chặng học tập rõ ràng.</span>
+            </div>
+          </div>
+          <div class="rounded-lg bg-primary-deep/40 border border-primary-glow/30 p-4 flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-primary-border mt-0.5" aria-hidden="true">psychology</span>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-spotlight">Chế độ Feynman thông minh</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline-strong">Diễn giải bằng ngôn ngữ của bạn và nhận góp ý chi tiết từ AI.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 text-outline-strong font-body text-body-sm">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-success-bright" aria-hidden="true">check_circle</span>
+          <span>Miễn phí cho sinh viên</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-primary-border" aria-hidden="true">bolt</span>
+          <span>Thiết lập trong 30 giây</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Right Sign Up Form Panel -->
+    <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-12 bg-surface">
+      <div class="w-full max-w-[480px] flex flex-col gap-5">
+        <!-- Segmented Switcher -->
+        <div class="grid grid-cols-2 p-1 rounded-lg bg-surface-container border border-outline-variant">
+          <a href="../11-sign-in/SignIn.html" class="py-2.5 px-4 rounded-md text-on-surface-variant hover:text-on-surface text-center font-label text-label-lg transition-colors duration-state-change">Đăng nhập</a>
+          <a href="../12-sign-up/SignUp.html" aria-current="page" class="py-2.5 px-4 rounded-md bg-surface-container-lowest text-on-surface text-center font-label text-label-lg border border-outline-variant">Đăng ký tài khoản</a>
+        </div>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-7 flex flex-col gap-4">
+          <header class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">TÀI KHOẢN MỚI</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Tạo tài khoản EduPath AI</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bắt đầu hành trình chinh phục các môn học đại học của bạn.</p>
+          </header>
+
+          <div id="signup-status" hidden role="status" class="rounded-md px-4 py-3 flex items-center gap-2.5 font-body text-body-sm"></div>
+
+          <form id="signup-form" class="flex flex-col gap-3.5" novalidate>
+            <!-- Full Name -->
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Họ và tên</label>
+              <input id="signup-name" type="text" value="Nguyễn Minh Anh" placeholder="Nhập họ và tên" required class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+              <span id="signup-name-error" hidden class="font-body text-body-sm text-error">Vui lòng nhập họ và tên của bạn.</span>
+            </div>
+
+            <!-- Email -->
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email</label>
+              <input id="signup-email" type="email" value="minhanh@university.edu.vn" placeholder="name@university.edu.vn" required class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+              <span id="signup-email-error" hidden class="font-body text-body-sm text-error">Địa chỉ email chưa đúng định dạng.</span>
+            </div>
+
+            <!-- Password + Strength Meter -->
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-password" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mật khẩu</label>
+              <div class="relative">
+                <input id="signup-password" type="password" value="EduPath@2026" placeholder="Tối thiểu 8 ký tự" required class="w-full h-11 pl-3.5 pr-11 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+                <button type="button" id="toggle-signup-pw" aria-label="Hiện hoặc ẩn mật khẩu" class="w-9 h-9 rounded-md text-on-surface-variant hover:text-on-surface flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2">
+                  <span class="material-symbols-outlined text-[18px]" id="toggle-signup-pw-icon" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <!-- Strength bars -->
+              <div class="flex items-center gap-2 pt-1">
+                <div class="grid grid-cols-4 gap-1.5 flex-1">
+                  <span id="str-1" class="h-1.5 rounded-full bg-success-bright"></span>
+                  <span id="str-2" class="h-1.5 rounded-full bg-success-bright"></span>
+                  <span id="str-3" class="h-1.5 rounded-full bg-success-bright"></span>
+                  <span id="str-4" class="h-1.5 rounded-full bg-success-bright"></span>
+                </div>
+                <span id="str-label" class="font-label text-label-sm text-success">Mạnh</span>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-confirm" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Xác nhận mật khẩu</label>
+              <input id="signup-confirm" type="password" value="EduPath@2026" placeholder="Nhập lại mật khẩu" required class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+              <span id="signup-confirm-error" hidden class="font-body text-body-sm text-error">Mật khẩu xác nhận chưa khớp.</span>
+            </div>
+
+            <!-- Study Goal -->
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-goal" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mục tiêu học tập</label>
+              <select id="signup-goal" class="w-full h-11 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option selected>Sinh viên đại học · Ôn thi học phần</option>
+                <option>Ôn thi chứng chỉ &amp; Chuyên ngành</option>
+                <option>Tự học kiến thức mới</option>
+              </select>
+            </div>
+
+            <!-- Terms -->
+            <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+              <input id="signup-terms" type="checkbox" checked class="w-4 h-4 mt-0.5 rounded border-outline-strong text-primary focus:ring-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật của EduPath AI.</span>
+            </label>
+
+            <button type="submit" id="signup-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full h-11 mt-1 rounded-md bg-primary text-on-primary hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 inline-flex items-center justify-center gap-2 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg" id="signup-submit-label">Tạo tài khoản</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+        </article>
+
+        <p class="text-center font-body text-body-sm text-on-surface-variant">
+          Đã có tài khoản?
+          <a href="../11-sign-in/SignIn.html" class="font-label text-label-lg text-primary hover:text-primary-deep ml-1">Đăng nhập</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('signup-form');
+      const nameInput = document.getElementById('signup-name');
+      const emailInput = document.getElementById('signup-email');
+      const pwInput = document.getElementById('signup-password');
+      const confirmInput = document.getElementById('signup-confirm');
+      const termsInput = document.getElementById('signup-terms');
+      const nameErr = document.getElementById('signup-name-error');
+      const emailErr = document.getElementById('signup-email-error');
+      const confirmErr = document.getElementById('signup-confirm-error');
+      const statusBox = document.getElementById('signup-status');
+      const toggleBtn = document.getElementById('toggle-signup-pw');
+      const toggleIcon = document.getElementById('toggle-signup-pw-icon');
+      const submitBtn = document.getElementById('signup-submit');
+      const submitLabel = document.getElementById('signup-submit-label');
+      const bars = [document.getElementById('str-1'), document.getElementById('str-2'), document.getElementById('str-3'), document.getElementById('str-4')];
+      const strLabel = document.getElementById('str-label');
+
+      function updateStrength(val) {
+        let score = 0;
+        if (val.length >= 6) score++;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        const colors = ['bg-error-bright', 'bg-warning', 'bg-primary', 'bg-success-bright'];
+        const labels = ['Yếu', 'Trung bình', 'Khá', 'Mạnh'];
+        const textColors = ['text-error', 'text-warning', 'text-primary', 'text-success'];
+        const idx = Math.max(0, score - 1);
+        bars.forEach(function (b, i) {
+          b.className = 'h-1.5 rounded-full ' + (i < score ? colors[idx] : 'bg-surface-container');
+        });
+        strLabel.textContent = val.length === 0 ? 'Chưa nhập' : labels[idx];
+        strLabel.className = 'font-label text-label-sm ' + (val.length === 0 ? 'text-on-surface-variant' : textColors[idx]);
+      }
+
+      pwInput.addEventListener('input', function () {
+        updateStrength(pwInput.value);
+      });
+
+      toggleBtn.addEventListener('click', function () {
+        const isPw = pwInput.type === 'password';
+        pwInput.type = isPw ? 'text' : 'password';
+        toggleIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+      });
+
+      function showStatus(type, message) {
+        statusBox.hidden = false;
+        statusBox.className = 'rounded-md px-4 py-3 flex items-center gap-2.5 font-body text-body-sm ' +
+          (type === 'success' ? 'bg-success-container text-on-success-container' : 'bg-error-container text-on-error-container');
+        statusBox.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' +
+          (type === 'success' ? 'check_circle' : 'error') + '</span><span>' + message + '</span>';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nameValid = nameInput.value.trim().length >= 2;
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+        const pwValid = pwInput.value.length >= 6;
+        const confirmValid = confirmInput.value === pwInput.value && pwValid;
+        nameErr.hidden = nameValid;
+        emailErr.hidden = emailValid;
+        confirmErr.hidden = confirmValid;
+
+        if (!nameValid || !emailValid || !confirmValid) {
+          showStatus('error', 'Vui lòng kiểm tra lại thông tin đăng ký.');
+          return;
+        }
+        if (!termsInput.checked) {
+          showStatus('error', 'Vui lòng đồng ý với Điều khoản sử dụng.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitLabel.textContent = 'Đang khởi tạo...';
+        setTimeout(function () {
+          submitBtn.disabled = false;
+          submitLabel.textContent = 'Tạo tài khoản';
+          statusBox.hidden = false;
+          statusBox.className = 'rounded-md px-4 py-3 flex items-center justify-between gap-2.5 font-body text-body-sm bg-success-container text-on-success-container';
+          statusBox.innerHTML = '<span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span><span>Tạo tài khoản thành công!</span></span><a href="../01-course-dashboard/CourseDashboard.html" class="font-label text-label-md underline shrink-0">Mở Study Workspace →</a>';
+        }, 450);
+      });
+    })();
+  </script>
+
+
+</body></html>

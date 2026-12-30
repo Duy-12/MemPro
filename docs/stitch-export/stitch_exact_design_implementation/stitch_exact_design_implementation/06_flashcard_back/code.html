@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 · Flashcard — back — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Study header -->
+    <header class="h-[88px] bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <a href="../03-course-learning-path/CourseLearningPath.html" aria-label="Close lesson" class="w-10 h-10 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </a>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Giải tích 2</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">UNIT 2 / DEFINITE INTEGRALS</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-1 max-w-[560px]">
+        <div class="grid grid-cols-5 gap-2 flex-1">
+          <span class="h-2 rounded-full bg-primary"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+          <span class="h-2 rounded-full bg-surface-container"></span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">1 / 5</span>
+      </div>
+
+      <div class="flex items-center gap-3 px-4 py-2 rounded-full bg-error-container">
+        <div class="flex items-center gap-1 text-error-bright" aria-label="4 of 5 hearts remaining">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px] text-outline-strong" aria-hidden="true">heart_broken</span>
+        </div>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-error-container tabular-nums">4 / 5</span>
+      </div>
+    </header>
+
+    <!-- Question stage -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-10 gap-7">
+      <div class="flex flex-col items-center text-center gap-2 max-w-xl">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">01 / FLASHCARD</span>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Recall the concept</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Try to answer from memory before revealing the definition.</p>
+      </div>
+
+      <!-- Dimensional flashcard stack (Answer face) -->
+      <div class="relative w-full max-w-[676px] pb-7">
+        <div class="absolute inset-x-9 bottom-0 h-16 rounded-xl bg-surface-container border border-outline-variant"></div>
+        <div class="absolute inset-x-5 bottom-3.5 h-16 rounded-xl bg-surface-container-low border border-outline-variant"></div>
+        <article class="relative bg-surface-container-lowest border border-outline-variant rounded-xl px-8 py-10 flex flex-col items-center text-center gap-4">
+          <span class="px-4 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm uppercase">BACK / DEFINITION</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Definite integral</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">The signed accumulation of a function over a closed interval.</p>
+          <div class="w-full max-w-[366px] rounded-md bg-primary-container px-6 py-4">
+            <span class="font-mono text-mono-md text-on-primary-container">∫ₐᵇ f(x) dx = F(b) − F(a)</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">F is an antiderivative of f on [a, b].</span>
+        </article>
+      </div>
+
+      <!-- SM-2 Rating -->
+      <div class="flex flex-col items-center gap-3 w-full max-w-[676px]">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">How well did you remember? · SM-2 rating</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+          <a href="../07-multiple-choice/MultipleChoice.html" class="rounded-lg border border-outline-variant bg-error-container text-on-error-container py-3 px-4 flex flex-col items-center gap-0.5 hover:opacity-90 transition-opacity">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">Again</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">&lt; 1 min</span>
+          </a>
+          <a href="../07-multiple-choice/MultipleChoice.html" class="rounded-lg border border-outline-variant bg-warning-container text-on-warning-container py-3 px-4 flex flex-col items-center gap-0.5 hover:opacity-90 transition-opacity">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">Hard</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">&lt; 6 min</span>
+          </a>
+          <a href="../07-multiple-choice/MultipleChoice.html" class="rounded-lg border border-outline-variant bg-success-container text-on-success-container py-3 px-4 flex flex-col items-center gap-0.5 hover:opacity-90 transition-opacity">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">Good</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">1 day</span>
+          </a>
+          <a href="../07-multiple-choice/MultipleChoice.html" class="rounded-lg border border-primary-border bg-primary-container text-on-primary-container py-3 px-4 flex flex-col items-center gap-0.5 hover:opacity-90 transition-opacity">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">Easy</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">4 days</span>
+          </a>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">1–4 · Rate recall     SPACE · Flip card</span>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

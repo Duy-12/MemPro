@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 · Upload material — EduPath AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#30267A',
+        'primary-border': '#C9C4FF',
+        'primary-glow': '#8175ED',
+        'primary-deep': '#373176',
+        'spotlight': '#141B2E',
+        'on-spotlight': '#FFFFFF',
+        'surface': '#F8FAFC',
+        'on-surface': '#141B2E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF3F7',
+        'surface-container': '#E4E8F3',
+        'on-surface-variant': '#51617A',
+        'outline': '#78879E',
+        'outline-variant': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#06664D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#10B981',
+        'success-container': '#E8FAF3',
+        'on-success-container': '#06664D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF3D8',
+        'on-warning-container': '#92400E',
+        'error': '#A52435',
+        'on-error': '#FFFFFF',
+        'error-bright': '#EF4444',
+        'error-container': '#FFF5F5',
+        'on-error-container': '#A52435',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['25px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '21px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '19px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '13px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Background workspace shell (dimmed underneath dialog) -->
+    <aside class="w-[232px] shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-4" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]">school</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">EduPath AI</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase">STUDY WORKSPACE</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-on-surface-variant uppercase px-3 pb-1">WORKSPACE</span>
+          <div class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-primary-container text-on-primary-container">
+            <span class="material-symbols-outlined text-[20px]">menu_book</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My courses</span>
+          </div>
+          <div class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]">alt_route</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning path</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-md text-on-surface-variant">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]">style</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Review queue</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">7</span>
+          </div>
+          <div class="flex items-center gap-3 px-3 py-2.5 rounded-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]">tune</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">AI settings</span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-outline-variant flex items-center gap-3 px-2">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Student workspace</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">University learner</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0" aria-hidden="true">
+      <header class="h-[72px] bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase">WORKSPACE /</span>
+          <span class="font-title text-title-md text-on-surface">My courses</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">7 day streak</span>
+          <span class="px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">1,840 XP</span>
+          <span class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Ollama Local</span>
+        </div>
+      </header>
+      <div class="flex-1 p-8 flex flex-col gap-8">
+        <div class="h-52 rounded-xl bg-spotlight"></div>
+        <div class="grid grid-cols-3 gap-5">
+          <div class="h-60 rounded-lg bg-surface-container-lowest border border-outline-variant"></div>
+          <div class="h-60 rounded-lg bg-surface-container-lowest border border-outline-variant"></div>
+          <div class="h-60 rounded-lg bg-surface-container-lowest border border-outline-variant"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dimmed backdrop & Upload material dialog -->
+    <div class="fixed inset-0 z-30 bg-spotlight/55 flex items-center justify-center p-6">
+      <section role="dialog" aria-modal="true" aria-labelledby="upload-dialog-title" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-[864px] bg-surface-container-lowest border border-outline-variant rounded-xl p-7 flex flex-col gap-5 shadow-xl">
+        <!-- Header -->
+        <header class="flex items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">COURSE MATERIALS / IMPORT</span>
+            <h1 id="upload-dialog-title" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface">Upload material</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Add sources to Hệ điều hành - 841040.</p>
+          </div>
+          <a href="../01-course-dashboard/CourseDashboard.html" aria-label="Close dialog" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-10 h-10 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </a>
+        </header>
+
+        <!-- Drop zone -->
+        <label id="drop-zone" for="file-picker" class="cursor-pointer rounded-lg border-2 border-dashed border-primary-border bg-primary-container/50 hover:bg-primary-container/80 py-6 px-4 flex flex-col items-center justify-center gap-1.5 text-center transition-colors duration-state-change">
+          <input id="file-picker" type="file" accept=".pdf,.docx,.pptx,image/*" class="sr-only">
+          <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">cloud_upload</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Drop files here or browse</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PDF, DOCX, PPTX, and images</span>
+        </label>
+
+        <!-- Selected source file -->
+        <div class="rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">description</span>
+            <span id="selected-file-name" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">lecture-03-scheduling.pdf</span>
+          </div>
+          <span id="selected-file-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">3.8 MB · Ready</span>
+        </div>
+
+        <!-- Merge strategy -->
+        <div class="flex flex-col gap-3">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">How should this material be added?</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button id="strategy-append-btn" type="button" aria-pressed="false" class="px-4 py-3 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-outline-strong flex items-center gap-2.5 text-left transition-colors duration-state-change">
+              <span id="strategy-append-dot" class="w-4 h-4 rounded-full border-2 border-outline shrink-0"></span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Append as New Chapters (Units)</span>
+            </button>
+            <button id="strategy-merge-btn" type="button" aria-pressed="true" class="px-4 py-3 rounded-md border border-primary bg-primary-container text-on-primary-container flex items-center gap-2.5 text-left transition-colors duration-state-change">
+              <span id="strategy-merge-dot" class="w-4 h-4 rounded-full border-4 border-primary bg-surface-container-lowest shrink-0"></span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Merge into Existing Chapter</span>
+            </button>
+          </div>
+          <div id="chapter-select-wrap" class="relative">
+            <select aria-label="Select existing chapter" class="w-full h-11 px-4 rounded-md border border-outline-variant bg-surface-container-lowest font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option selected>Unit 1: Tiến trình &amp; Luồng</option>
+              <option>Unit 2: Quản lý bộ nhớ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live ingestion progress -->
+        <div class="rounded-lg border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Processing material</span>
+            <span id="ingest-step-label" data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tabular-nums">STEP 2 OF 3</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+            <div id="ingest-progress-bar" class="h-full rounded-full bg-primary w-[66%] transition-all duration-state-change"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Parsing</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">Complete</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="step2-badge" class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 font-label text-label-md tabular-nums">2</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Vision LaTeX OCR</span>
+                <span id="step2-status" data-design-text-token="body-sm" class="font-body text-body-sm text-primary">In progress</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="step3-badge" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0 font-label text-label-md tabular-nums">3</span>
+              <div class="flex flex-col">
+                <span id="step3-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Generating Skill Tree</span>
+                <span id="step3-status" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Queued</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="pt-4 border-t border-outline-variant flex flex-wrap items-center justify-between gap-4">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">You can close this dialog; processing will continue.</span>
+          <a href="../01-course-dashboard/CourseDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-deep transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Done for now</span>
+          </a>
+        </footer>
+      </section>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const appendBtn = document.getElementById('strategy-append-btn');
+      const mergeBtn = document.getElementById('strategy-merge-btn');
+      const appendDot = document.getElementById('strategy-append-dot');
+      const mergeDot = document.getElementById('strategy-merge-dot');
+      const chapterWrap = document.getElementById('chapter-select-wrap');
+      const filePicker = document.getElementById('file-picker');
+      const fileNameEl = document.getElementById('selected-file-name');
+      const fileMetaEl = document.getElementById('selected-file-meta');
+      const stepLabel = document.getElementById('ingest-step-label');
+      const progressBar = document.getElementById('ingest-progress-bar');
+      const step2Badge = document.getElementById('step2-badge');
+      const step2Status = document.getElementById('step2-status');
+      const step3Badge = document.getElementById('step3-badge');
+      const step3Title = document.getElementById('step3-title');
+      const step3Status = document.getElementById('step3-status');
+
+      function setStrategy(mode) {
+        const isMerge = mode === 'merge';
+        mergeBtn.setAttribute('aria-pressed', String(isMerge));
+        appendBtn.setAttribute('aria-pressed', String(!isMerge));
+
+        mergeBtn.className = isMerge
+          ? 'px-4 py-3 rounded-md border border-primary bg-primary-container text-on-primary-container flex items-center gap-2.5 text-left transition-colors duration-state-change'
+          : 'px-4 py-3 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-outline-strong flex items-center gap-2.5 text-left transition-colors duration-state-change';
+        appendBtn.className = !isMerge
+          ? 'px-4 py-3 rounded-md border border-primary bg-primary-container text-on-primary-container flex items-center gap-2.5 text-left transition-colors duration-state-change'
+          : 'px-4 py-3 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-outline-strong flex items-center gap-2.5 text-left transition-colors duration-state-change';
+
+        mergeDot.className = isMerge
+          ? 'w-4 h-4 rounded-full border-4 border-primary bg-surface-container-lowest shrink-0'
+          : 'w-4 h-4 rounded-full border-2 border-outline shrink-0';
+        appendDot.className = !isMerge
+          ? 'w-4 h-4 rounded-full border-4 border-primary bg-surface-container-lowest shrink-0'
+          : 'w-4 h-4 rounded-full border-2 border-outline shrink-0';
+
+        chapterWrap.hidden = !isMerge;
+      }
+
+      appendBtn.addEventListener('click', () => setStrategy('append'));
+      mergeBtn.addEventListener('click', () => setStrategy('merge'));
+
+      filePicker.addEventListener('change', () => {
+        const file = filePicker.files && filePicker.files[0];
+        if (!file) return;
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        fileNameEl.textContent = file.name;
+        fileMetaEl.textContent = (sizeMb === '0.0' ? '0.1' : sizeMb) + ' MB · Processing';
+
+        stepLabel.textContent = 'STEP 3 OF 3';
+        progressBar.classList.remove('w-[66%]');
+        progressBar.classList.add('w-full');
+
+        step2Badge.className = 'w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0';
+        step2Badge.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>';
+        step2Status.textContent = 'Complete';
+        step2Status.className = 'font-body text-body-sm text-success';
+
+        step3Badge.className = 'w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 font-label text-label-md tabular-nums';
+        step3Title.className = 'font-label text-label-lg text-on-surface';
+        step3Status.textContent = 'Generating...';
+        step3Status.className = 'font-body text-body-sm text-primary';
+      });
+    })();
+  </script>
+
+
+</body></html>
