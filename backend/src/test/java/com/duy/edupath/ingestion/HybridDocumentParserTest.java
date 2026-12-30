@@ -83,6 +83,61 @@ class HybridDocumentParserTest {
         verify(aiClientFactory).getVisionClient(any(User.class));
     }
 
+    @Test
+    void visionFailureOnPageFallsBackToExtractedText() throws Exception {
+        DynamicAiClientFactory aiClientFactory = mock(DynamicAiClientFactory.class);
+        ChatModel chatModel = mock(ChatModel.class);
+        when(aiClientFactory.getVisionClient(any(User.class))).thenReturn(chatModel);
+        when(chatModel.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
+                .thenThrow(new RuntimeException(
+                        "Cannot deserialize finish_reason \"content_filter: RECITATION\""));
+        HybridDocumentParser parser = new HybridDocumentParser(aiClientFactory, 100_000, 20);
+
+        ParsedDocument parsed = parser.parse(
+                imagePdfWithText("Distributed operating systems overview"),
+                "book.pdf", student(), ignored -> { });
+
+        assertThat(parsed.markdown()).contains("Distributed operating systems overview");
+        assertThat(parsed.visionFallbackPages()).isEqualTo(1);
+    }
+
+    @Test
+    void visionFailureOnEveryVisualPageWithoutTextFailsDocument() throws Exception {
+        DynamicAiClientFactory aiClientFactory = mock(DynamicAiClientFactory.class);
+        ChatModel chatModel = mock(ChatModel.class);
+        when(aiClientFactory.getVisionClient(any(User.class))).thenReturn(chatModel);
+        when(chatModel.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
+                .thenThrow(new RuntimeException("429 rate limit"));
+        HybridDocumentParser parser = new HybridDocumentParser(aiClientFactory, 100_000, 20);
+
+        assertThatThrownBy(() -> parser.parse(imagePdf(), "figure.pdf", student(), ignored -> { }))
+                .isInstanceOf(java.io.IOException.class)
+                .hasMessageContaining("every visual page");
+    }
+
+    private byte[] imagePdfWithText(String text) throws Exception {
+        BufferedImage image = new BufferedImage(100, 80, BufferedImage.TYPE_INT_RGB);
+        image.setRGB(20, 20, Color.BLUE.getRGB());
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage();
+            document.addPage(page);
+            PDImageXObject imageObject = PDImageXObject.createFromByteArray(document, png.toByteArray(), "diagram.png");
+            try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+                content.drawImage(imageObject, 30, 30, 100, 80);
+                content.beginText();
+                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                content.newLineAtOffset(50, 700);
+                content.showText(text);
+                content.endText();
+            }
+            document.save(output);
+            return output.toByteArray();
+        }
+    }
+
     private byte[] textPdf(String text) throws Exception {
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             document.addPage(new PDPage());

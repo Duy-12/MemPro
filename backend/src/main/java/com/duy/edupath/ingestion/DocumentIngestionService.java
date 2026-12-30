@@ -61,6 +61,11 @@ public class DocumentIngestionService {
                     user,
                     percentage -> publish(documentId, "PROCESSING", percentage, "Extracting document content."));
             persistenceService.saveExtractedMarkdown(documentId, parsed.markdown());
+            if (parsed.visionFallbackPages() > 0) {
+                publish(documentId, "PROCESSING", 35,
+                        "Đã trích xuất nội dung; " + parsed.visionFallbackPages()
+                                + " trang AI Vision lỗi đã dùng text dự phòng/bỏ qua.");
+            }
 
             IngestionMode mode = IngestionMode.valueOf(document.getIngestionMode());
             List<LessonNode> targetNodes = mode == IngestionMode.MERGE_INTO_UNIT
@@ -77,7 +82,7 @@ public class DocumentIngestionService {
             publish(documentId, "COMPLETED", 100, "Document processing completed.");
         } catch (Exception exception) {
             logger.error("Document ingestion failed for {}", documentId, exception);
-            String message = "Document processing failed. Check the document and AI settings, then upload again.";
+            String message = IngestionErrorClassifier.userMessage(exception);
             persistenceService.markFailed(documentId, message);
             publish(documentId, "FAILED", 100, message);
         }
