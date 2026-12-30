@@ -2,6 +2,13 @@ package com.duy.edupath.config;
 
 import com.duy.edupath.auth.AiProvider;
 import com.duy.edupath.auth.User;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import java.io.IOException;
 import java.net.URI;
 import java.util.Locale;
 import org.springframework.ai.chat.model.ChatModel;
@@ -13,7 +20,13 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.codec.json.Jackson2JsonDecoder;
+import org.springframework.http.codec.json.Jackson2JsonEncoder;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Component
 public class DynamicAiClientFactory {
@@ -141,15 +154,67 @@ public class DynamicAiClientFactory {
         String baseUrl = rawBaseUrl.trim().replaceAll("/+$", "");
         URI validatedUri = CloudUrlValidator.validate(baseUrl, allowLocalCloudEndpoints);
         String path = validatedUri.getPath();
+        ObjectMapper lenientMapper = lenientOpenAiObjectMapper();
         OpenAiApi api = OpenAiApi.builder()
                 .baseUrl(baseUrl)
                 .completionsPath(path == null || path.isEmpty() ? "/v1/chat/completions" : "/chat/completions")
                 .apiKey(apiKey)
+                .restClientBuilder(RestClient.builder()
+                        .messageConverters(converters -> converters.forEach(converter -> {
+                            if (converter instanceof MappingJackson2HttpMessageConverter jacksonConverter) {
+                                jacksonConverter.setObjectMapper(lenientMapper);
+                            }
+                        })))
+                .webClientBuilder(WebClient.builder()
+                        .codecs(codecs -> {
+                            codecs.defaultCodecs().jackson2JsonDecoder(new Jackson2JsonDecoder(lenientMapper));
+                            codecs.defaultCodecs().jackson2JsonEncoder(new Jackson2JsonEncoder(lenientMapper));
+                        }))
                 .build();
         return OpenAiChatModel.builder()
                 .openAiApi(api)
                 .defaultOptions(OpenAiChatOptions.builder().model(model).build())
                 .build();
+    }
+
+    /**
+     * OpenAI-compatible providers (notably Gemini) return finish_reason values outside
+     * Spring AI's enum, e.g. "content_filter: RECITATION" when its recitation filter blocks
+     * OCR of a book page. Map such values onto the closest enum constant (or null) instead
+     * of failing the whole response deserialization.
+     */
+    static ObjectMapper lenientOpenAiObjectMapper() {
+        ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+        mapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        SimpleModule module = new SimpleModule();
+        module.addDeserializer(OpenAiApi.ChatCompletionFinishReason.class,
+                new JsonDeserializer<>() {
+                    @Override
+                    public OpenAiApi.ChatCompletionFinishReason deserialize(
+                            JsonParser parser, DeserializationContext context) throws IOException {
+                        String raw = parser.getValueAsString();
+                        if (raw == null || raw.isBlank()) {
+                            return null;
+                        }
+                        String normalized = raw.trim().toLowerCase(Locale.ROOT);
+                        int separator = normalized.indexOf(':');
+                        if (separator >= 0) {
+                            normalized = normalized.substring(0, separator).trim();
+                        }
+                        return switch (normalized) {
+                            case "stop" -> OpenAiApi.ChatCompletionFinishReason.STOP;
+                            case "length", "max_tokens" -> OpenAiApi.ChatCompletionFinishReason.LENGTH;
+                            case "content_filter", "recitation", "safety" ->
+                                    OpenAiApi.ChatCompletionFinishReason.CONTENT_FILTER;
+                            case "tool_calls" -> OpenAiApi.ChatCompletionFinishReason.TOOL_CALLS;
+                            case "tool_call", "function_call" -> OpenAiApi.ChatCompletionFinishReason.TOOL_CALL;
+                            default -> null;
+                        };
+                    }
+                });
+        mapper.registerModule(module);
+        return mapper;
     }
 
     private String firstNonBlank(String... candidates) {
