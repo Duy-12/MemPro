@@ -1,6 +1,6 @@
 # EduPath AI — API specification
 
-Base path: `/api/v1`. Các endpoint dưới đây phản ánh controller và DTO hiện có trong backend. Tính năng quản lý course/skill tree và learning engine chưa có endpoint; ingestion tài liệu đã được triển khai.
+Base path: `/api/v1`. Các endpoint dưới đây phản ánh controller và DTO hiện có trong backend, gồm quản lý course/skill tree, learning engine và ingestion tài liệu.
 
 ## Xác thực
 
@@ -27,6 +27,16 @@ Base path: `/api/v1`. Các endpoint dưới đây phản ánh controller và DTO
 | `POST` | `/courses/{courseId}/documents` | Có | Upload tài liệu và bắt đầu xử lý bất đồng bộ. |
 | `GET` | `/documents/{documentId}` | Có | Lấy trạng thái xử lý tài liệu thuộc sở hữu của user. |
 | `GET` | `/documents/{documentId}/stream` | Có | Nhận tiến độ ingestion qua Server-Sent Events. |
+| `GET` | `/courses` | Có | Liệt kê course của user kèm thống kê node hoàn thành/nứt. |
+| `POST` | `/courses` | Có | Tạo course mới. |
+| `PUT` | `/courses/{courseId}` | Có | Cập nhật course thuộc sở hữu của user. |
+| `DELETE` | `/courses/{courseId}` | Có | Xóa course thuộc sở hữu của user (cascade unit/node/câu hỏi/tiến độ). |
+| `GET` | `/courses/{courseId}/skill-tree` | Có | Đọc Skill Tree: Unit -> LessonNode kèm trạng thái khóa/hoàn thành/nứt. |
+| `PATCH` | `/courses/{courseId}/skill-tree/reorder` | Có | Kéo thả đổi thứ tự Unit/Node; backend dựng lại chuỗi prerequisite và boss node. |
+| `POST` | `/nodes/{nodeId}/sessions` | Có | Bắt đầu (hoặc tiếp tục phiên đang dở) phiên học 5 tim cho một node đã mở khóa. |
+| `GET` | `/sessions/{sessionId}` | Có | Đọc lại phiên học thuộc sở hữu của user. |
+| `POST` | `/sessions/{sessionId}/attempts` | Có | Gửi câu trả lời; sai trừ 1 tim, hết tim trả `summaryMarkdown`. |
+| `POST` | `/sessions/{sessionId}/complete` | Có | Hoàn tất phiên khi đã pass toàn bộ câu hỏi; cộng XP, cập nhật SM-2, mở node kế tiếp. |
 
 ### `GET /health`
 
@@ -203,6 +213,51 @@ data: {"documentId":"39a41b43-2eb2-4f78-9a08-7f01d9447740","status":"PROCESSING"
 
 Event chưa kết thúc có tên `progress`; event kết thúc có tên `completed` hoặc `failed`, tiến độ `100`, sau đó stream đóng. Subscriber mới nhận trạng thái gần nhất trong worker hoặc trạng thái persisted nếu xử lý đã kết thúc/chưa phát sự kiện. SSE giữ kết nối tối đa 30 phút. Do `EventSource` trình duyệt không hỗ trợ header tùy chỉnh, client cần dùng fetch streaming hoặc cơ chế tương đương để gửi JWT; không đưa access token vào URL.
 
+### Course & Skill Tree
+
+Mọi endpoint course chỉ thao tác trên course thuộc sở hữu của user trong JWT; course của user khác trả `404` như không tồn tại.
+
+`POST /courses` (trả `201`) và `PUT /courses/{courseId}` nhận body:
+
+```json
+{
+  "title": "Giải tích 1",
+  "courseCode": "MATH101",
+  "description": "Ôn tập cuối kỳ"
+}
+```
+
+`title` bắt buộc, tối đa 200 ký tự; `courseCode` tối đa 50 ký tự. Response của `GET /courses`, `POST /courses`, `PUT /courses/{courseId}` là `CourseSummaryResponse`: `id`, `title`, `courseCode`, `description`, `isPublic`, `createdAt`, `unitCount`, `nodeCount`, `completedNodeCount`, `crackedNodeCount` (node đã hoàn thành nhưng quá `nextReviewAt`). `DELETE /courses/{courseId}` trả `204`.
+
+`GET /courses/{courseId}/skill-tree` trả `courseId`, `title`, `courseCode`, `description` và `units[]`; mỗi unit có `id`, `title`, `description`, `orderIndex`, `nodes[]`; mỗi node có `id`, `unitId`, `prerequisiteNodeId`, `title`, `summaryMarkdown`, `orderIndex`, `isBossNode`, `status` (`LOCKED`/`UNLOCKED`/`COMPLETED` suy ra từ chuỗi prerequisite), `masteryLevel`, `isCracked`, `nextReviewAt`, `questionCount`.
+
+`PATCH /courses/{courseId}/skill-tree/reorder` nhận toàn bộ cây theo thứ tự mới:
+
+```json
+{
+  "units": [
+    { "unitId": "<uuid>", "nodeIds": ["<uuid>", "<uuid>"] },
+    { "unitId": "<uuid>", "nodeIds": ["<uuid>"] }
+  ]
+}
+```
+
+Payload phải chứa đúng mọi unit và node của course, không trùng lặp; node có thể chuyển sang unit khác. Backend gán lại `orderIndex`, đặt node cuối mỗi unit là boss (`isBossNode = true`) và nối chuỗi `prerequisiteNodeId` tuần tự xuyên suốt các unit theo thứ tự gửi lên, rồi trả Skill Tree mới. Payload thiếu/thừa/trùng trả `400`.
+
+### Learning Engine
+
+`POST /nodes/{nodeId}/sessions` (trả `201`) chỉ mở phiên khi node thuộc course của user và đã mở khóa (không có prerequisite, hoặc prerequisite đã `COMPLETED`, hoặc chính node đã hoàn thành để ôn lại); node đang khóa hoặc không có câu hỏi trả `400`, node của user khác trả `404`. Nếu đã có phiên `ACTIVE` cho node này, backend trả lại phiên đó thay vì tạo mới, để không reset số tim giữa chừng. Response gồm `sessionId`, `nodeId`, `courseId`, `nodeTitle`, `summaryMarkdown`, `isBossNode`, `heartsRemaining` (bắt đầu 5), `xpEarned`, `status` và `questions[]` (`id`, `questionType`, `difficultyLevel`, `promptMarkdown`, `optionsJson`, `flashcardBack` — chỉ FLASHCARD mới có mặt sau thẻ, các loại khác là `null` để không lộ đáp án). `GET /sessions/{sessionId}` trả cùng shape.
+
+`POST /sessions/{sessionId}/attempts` nhận `{ "questionId": "<uuid>", "userResponse": "..." }`:
+
+- `MCQ`/`CLOZE`: so khớp đáp án đúng sau khi trim, gộp khoảng trắng và hạ chữ thường.
+- `FLASHCARD`: tự đánh giá, các token `REMEMBERED`/`PASS`/`YES`/`TRUE`/`CORRECT`/`OK` là đạt.
+- `FEYNMAN_SHORT`: AI chấm theo thang 0–100, đạt khi **>= 75%** ý chính; response trả tách riêng `aiFeedbackCorrect` và `aiFeedbackMissing`.
+
+Response gồm `attemptId`, `questionId`, `isPassed`, `heartsRemaining`, `xpEarned`, `sessionStatus`, `correctAnswer`, `explanationMarkdown`, `aiFeedbackCorrect`, `aiFeedbackMissing`, `summaryMarkdown`. Câu đúng lần đầu cộng `10 × difficultyLevel` XP. Câu sai trừ 1 tim, trừ khi câu đó đã pass trước đó trong cùng phiên (trả lời lại sai không trừ tim và không mất trạng thái đã pass). Khi tim về 0, phiên chuyển `FAILED_OUT_OF_HEARTS` và `summaryMarkdown` chứa tóm tắt của node để đọc lại trước khi mở phiên mới; gửi attempt/complete cho phiên không còn `ACTIVE` trả `400`.
+
+`POST /sessions/{sessionId}/complete` chỉ thành công khi **toàn bộ câu hỏi trong node đã pass ít nhất một lần trong phiên**; chưa đủ trả `400`. Khi hoàn tất: cộng thêm 20 XP boss bonus nếu là boss node và đây là lần hoàn thành đầu tiên, cập nhật tổng XP/streak của user, mở khóa node kế tiếp (`unlockedNodeId`) và cập nhật SM-2 (`easeFactor`, `intervalDays`, `repetitions`, `masteryLevel`, `nextReviewAt`) — chỉ khi hoàn thành lần đầu hoặc đã tới hạn ôn tập (node nứt); hoàn thành lại trước hạn không đổi lịch SM-2 và không nhận lại boss bonus. Gọi complete lần hai trên phiên đã `COMPLETED` trả lại kết quả cũ, không cộng XP trùng. Response gồm `sessionId`, `sessionStatus`, `xpEarned`, `totalXp`, `currentStreak`, `heartsRemaining`, `masteryLevel`, `nextReviewAt`, `unlockedNodeId`.
+
 ## Error responses
 
 Các lỗi nghiệp vụ được trả theo `ProblemDetail` của Spring:
@@ -220,5 +275,4 @@ Validation lỗi trả `400`; thông tin đăng nhập sai trả `401`; email tr
 
 ## Chưa triển khai
 
-- Course/Skill Tree: CRUD course, đọc skill tree và `PATCH /courses/{courseId}/skill-tree/reorder`.
-- Learning: bắt đầu phiên, gửi câu trả lời, Feynman grading và hoàn tất phiên/SM-2.
+- Frontend Skill Tree map, màn hình học và cài đặt AI tương ứng các endpoint trên.

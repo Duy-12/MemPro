@@ -86,6 +86,14 @@ public class LearningService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This lesson node has no questions yet.");
         }
 
+        // Reuse the in-progress session so restarting cannot reset hearts mid-attempt.
+        for (LearningSession existing
+                : sessionRepository.findAllByUserIdAndNodeIdOrderByStartedAtDesc(user.getId(), nodeId)) {
+            if ("ACTIVE".equals(existing.getStatus())) {
+                return toStartResponse(existing, context, questions);
+            }
+        }
+
         LearningSession session = new LearningSession();
         session.setUserId(user.getId());
         session.setNodeId(nodeId);
@@ -157,7 +165,9 @@ public class LearningService {
             if (!alreadyPassedQuestion) {
                 session.setXpEarned(session.getXpEarned() + (10 * question.getDifficultyLevel()));
             }
-        } else {
+        } else if (!alreadyPassedQuestion) {
+            // A wrong retry of an already-passed question costs no heart and
+            // does not revoke the earlier pass in this session.
             int remaining = Math.max(0, session.getHeartsRemaining() - 1);
             session.setHeartsRemaining(remaining);
             if (remaining == 0) {
@@ -216,35 +226,47 @@ public class LearningService {
                     null);
         }
 
+        List<Question> questions = questionRepository.findAllByNodeId(node.getId());
         List<UserQuestionAttempt> attempts = attemptRepository.findAllBySessionIdOrderByAttemptedAt(sessionId);
         Set<UUID> passedIds = attempts.stream()
                 .filter(UserQuestionAttempt::isPassed)
                 .map(UserQuestionAttempt::getQuestionId)
                 .collect(Collectors.toSet());
-        if (passedIds.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Answer at least one question correctly before completing the session.");
+        boolean allPassed = !questions.isEmpty()
+                && questions.stream().allMatch(question -> passedIds.contains(question.getId()));
+        if (!allPassed) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Pass every question in this lesson node before completing the session.");
         }
 
-        int bossBonus = node.isBossNode() ? 20 : 0;
+        boolean firstCompletion = !"COMPLETED".equals(progress.getStatus());
+        // Boss bonus is a one-time reward for first clearing the boss node.
+        int bossBonus = node.isBossNode() && firstCompletion ? 20 : 0;
         int totalSessionXp = session.getXpEarned() + bossBonus;
         session.setXpEarned(totalSessionXp);
         session.setStatus("COMPLETED");
         session.setCompletedAt(now);
         sessionRepository.save(session);
 
-        int quality = session.getHeartsRemaining() == 5 ? 5 : session.getHeartsRemaining() >= 3 ? 4 : 3;
-        Sm2Scheduler.Sm2Result sm2 = sm2Scheduler.schedule(
-                progress.getEaseFactor(),
-                progress.getIntervalDays(),
-                progress.getRepetitions(),
-                quality,
-                now);
+        // Reschedule SM-2 only on first completion or when a review is due
+        // (cracked node); early repeats must not inflate the interval.
+        boolean reviewDue = progress.getNextReviewAt() == null || !progress.getNextReviewAt().isAfter(now);
+        if (firstCompletion || reviewDue) {
+            int quality = session.getHeartsRemaining() == 5 ? 5 : session.getHeartsRemaining() >= 3 ? 4 : 3;
+            Sm2Scheduler.Sm2Result sm2 = sm2Scheduler.schedule(
+                    progress.getEaseFactor(),
+                    progress.getIntervalDays(),
+                    progress.getRepetitions(),
+                    quality,
+                    now);
+            progress.setEaseFactor(sm2.easeFactor());
+            progress.setIntervalDays(sm2.intervalDays());
+            progress.setRepetitions(sm2.repetitions());
+            progress.setMasteryLevel(sm2.masteryLevel());
+            progress.setNextReviewAt(sm2.nextReviewAt());
+        }
         progress.setStatus("COMPLETED");
-        progress.setEaseFactor(sm2.easeFactor());
-        progress.setIntervalDays(sm2.intervalDays());
-        progress.setRepetitions(sm2.repetitions());
-        progress.setMasteryLevel(sm2.masteryLevel());
-        progress.setNextReviewAt(sm2.nextReviewAt());
         progressRepository.save(progress);
 
         UUID unlockedNodeId = null;
@@ -320,9 +342,11 @@ public class LearningService {
 
     private boolean isNodeUnlocked(UUID userId, LessonNode node) {
         UserNodeProgress progress = progressRepository.findByUserIdAndNodeId(userId, node.getId()).orElse(null);
-        if (progress != null && ("COMPLETED".equals(progress.getStatus()) || "UNLOCKED".equals(progress.getStatus()))) {
+        if (progress != null && "COMPLETED".equals(progress.getStatus())) {
             return true;
         }
+        // A stale UNLOCKED status (e.g. after a skill-tree reorder moved this
+        // node behind an unfinished prerequisite) must not bypass the chain.
         if (node.getPrerequisiteNodeId() == null) {
             return true;
         }

@@ -6,11 +6,12 @@
 
 ## 📍 TRẠNG THÁI HIỆN TẠI (CURRENT SNAPSHOT)
 
-- **Giai đoạn hiện tại:** Gói 2 — Hybrid Document Parser (Tika + PDFBox Vision OCR) & Skill Tree AI Generator (Structured Output + SSE).
-- **Trạng thái build:** `mvn test` 34/34 pass (`BUILD SUCCESS`). Docker Compose (`postgres`, `minio` qua `pgsty/minio:latest`, `backend`) chạy ổn định, Flyway V1 & V2 đã áp dụng sạch, E2E upload PDF có ảnh & công thức toán qua Gemini Vision OCR + Structured Output + SSE hoàn tất không lỗi.
+- **Giai đoạn hiện tại:** Gói 3 backend — Course/Skill Tree REST API & Learning Engine đã hoàn thiện trên branch `feat/goi3-learning-engine`, **chờ Duy kiểm tra & duyệt** (chưa ghi `[APPROVED]`).
+- **Trạng thái build:** Gói 2 đã duyệt: `mvn test` 34/34 pass, E2E upload PDF qua Gemini Vision OCR + SSE hoàn tất. Gói 3: thêm 31 test mới cho course/learning/merge-chain; chạy trong sandbox Muse đạt 63/70 pass, 7 error còn lại thuộc `AiSettingsServiceTest`/`DynamicAiClientFactoryTest` do DNS sandbox resolve Gemini về IP private (CloudUrlValidator chặn đúng thiết kế) và localhost TCP bị chặn — cần chạy lại `mvn -f backend/pom.xml test` trên máy local để xác nhận 70/70.
+- **Nội dung Gói 3 chờ duyệt:** audit + sửa ownership/prerequisite/boss/reorder, 5 tim -> `FAILED_OUT_OF_HEARTS` kèm `summary_markdown`, Feynman >= 75% với feedback tách riêng, SM-2 + `isCracked`; rule mới: chỉ hoàn thành phiên khi pass **toàn bộ** câu hỏi trong node, trả lời sai lại câu đã pass không trừ tim, boss bonus chỉ lần đầu, SM-2 chỉ dời lịch khi hoàn thành lần đầu hoặc tới hạn ôn.
 - **Bước tiếp theo cần làm:**
-  1. Triển khai **Gói 3: Course/Skill Tree REST API (CRUD, đọc Skill Tree, drag & drop reorder) & Learning Engine (5 tim, Feynman >= 75% qua Ollama `qwen3:8b`, SM-2 Cracked Nodes)**.
-  2. Xây dựng giao diện Frontend tương ứng (Skill Tree map, upload tài liệu + SSE progress bar, màn hình học & cài đặt AI).
+  1. Duy kiểm tra branch `feat/goi3-learning-engine`, chạy test trên máy local, merge vào `main` và xác nhận duyệt để ghi log `[APPROVED]`.
+  2. Xây dựng giao diện Frontend tương ứng (Skill Tree map, upload tài liệu + SSE progress bar, màn hình học & cài đặt AI) theo bộ Stitch trong `docs/stitch-export/`.
 
 ---
 

@@ -274,11 +274,15 @@ public class CourseService {
         if (prerequisite != null && "COMPLETED".equals(prerequisite.getStatus())) {
             return "UNLOCKED";
         }
-        return progress == null ? "LOCKED" : progress.getStatus();
+        // Ignore a stale UNLOCKED status left over from before a reorder;
+        // the prerequisite chain is the source of truth.
+        return "LOCKED";
     }
 
     private boolean isCracked(UserNodeProgress progress, Instant now) {
-        return progress.getNextReviewAt() != null && progress.getNextReviewAt().isBefore(now);
+        return "COMPLETED".equals(progress.getStatus())
+                && progress.getNextReviewAt() != null
+                && progress.getNextReviewAt().isBefore(now);
     }
 
     private void validateReorderPayload(

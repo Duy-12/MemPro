@@ -146,9 +146,15 @@ public class IngestionPersistenceService {
         }
 
         int nextPosition = existingNodes.stream().mapToInt(LessonNode::getOrderIndex).max().orElse(-1) + 1;
-        UUID previousNodeId = existingNodes.isEmpty()
+        UUID oldLastNodeId = existingNodes.isEmpty()
                 ? null
                 : existingNodes.get(existingNodes.size() - 1).getId();
+        // An empty target Unit still sits in the course chain: its first new
+        // node must wait for the last node of the preceding Unit.
+        UUID chainPredecessorId = oldLastNodeId != null
+                ? oldLastNodeId
+                : lastNodeIdBeforeUnit(course.getId(), targetUnit);
+        UUID previousNodeId = chainPredecessorId;
         for (SkillTreeAiGenerator.GeneratedUnit generated : generatedUnits) {
             previousNodeId = persistLessons(
                     targetUnit,
@@ -164,6 +170,18 @@ public class IngestionPersistenceService {
             LessonNode lastNode = allNodes.get(allNodes.size() - 1);
             lastNode.setBossNode(true);
             lessonNodeRepository.save(lastNode);
+            // Keep the sequential chain intact: nodes outside this Unit that
+            // waited on the old last node now wait on the new boss node.
+            if (chainPredecessorId != null && !chainPredecessorId.equals(lastNode.getId())) {
+                List<LessonNode> followers = lessonNodeRepository.findAllByPrerequisiteNodeId(chainPredecessorId)
+                        .stream()
+                        .filter(node -> !node.getUnitId().equals(targetUnitId))
+                        .toList();
+                followers.forEach(node -> node.setPrerequisiteNodeId(lastNode.getId()));
+                if (!followers.isEmpty()) {
+                    lessonNodeRepository.saveAll(followers);
+                }
+            }
         }
 
         for (SkillTreeAiGenerator.GeneratedUnit generated : generatedUnits) {
@@ -177,6 +195,21 @@ public class IngestionPersistenceService {
                 persistQuestions(nodeId, addition.questions());
             }
         }
+    }
+
+    private UUID lastNodeIdBeforeUnit(UUID courseId, Unit targetUnit) {
+        List<Unit> units = unitRepository.findAllByCourseIdOrderByOrderIndex(courseId);
+        UUID previousNodeId = null;
+        for (Unit unit : units) {
+            if (unit.getOrderIndex() >= targetUnit.getOrderIndex()) {
+                break;
+            }
+            List<LessonNode> nodes = lessonNodeRepository.findAllByUnitIdOrderByOrderIndex(unit.getId());
+            if (!nodes.isEmpty()) {
+                previousNodeId = nodes.get(nodes.size() - 1).getId();
+            }
+        }
+        return previousNodeId;
     }
 
     private UUID persistLessons(
