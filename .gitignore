@@ -16,6 +16,6 @@ dist/
 Thumbs.db
 
 # Local agent working files
-/AGENT.md
-/PROGRESS.md
-/PROGRESS_LOG.md
+# /AGENT.md
+# /PROGRESS.md
+# /PROGRESS_LOG.md
