@@ -13,11 +13,33 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-/** Lấy message lỗi từ ProblemDetail của Spring, fallback thân thiện. */
+const HTTP_ERROR_MESSAGES: Record<number, string> = {
+  400: 'Yêu cầu không hợp lệ.',
+  401: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  403: 'Bạn không có quyền thực hiện thao tác này.',
+  404: 'Không tìm thấy dữ liệu yêu cầu.',
+  409: 'Dữ liệu đang xung đột với trạng thái hiện tại.',
+  413: 'File vượt quá giới hạn dung lượng cho phép (tối đa 25 MB).',
+  429: 'Quá nhiều yêu cầu. Vui lòng chờ một lát rồi thử lại.',
+  500: 'Máy chủ gặp lỗi nội bộ.',
+  502: 'Máy chủ tạm thời không phản hồi.',
+  503: 'Dịch vụ tạm thời không khả dụng.',
+  504: 'Máy chủ phản hồi quá lâu.',
+}
+
+/**
+ * Lấy message lỗi từ ProblemDetail của Spring. Khi response không phải JSON
+ * (vd trang HTML 413 của nginx) thì suy ra thông điệp từ HTTP status,
+ * không hiển thị HTML thô và không che nguyên nhân bằng fallback chung chung.
+ */
 export function errorMessage(error: unknown, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'): string {
   if (axios.isAxiosError<{ detail?: string; title?: string }>(error)) {
     if (!error.response) return 'Không thể kết nối máy chủ. Kiểm tra backend đang chạy rồi thử lại.'
-    return error.response.data?.detail ?? error.response.data?.title ?? fallback
+    const { status, data } = error.response
+    const detail = typeof data === 'object' && data !== null ? (data.detail ?? data.title) : undefined
+    if (detail) return detail
+    const known = HTTP_ERROR_MESSAGES[status]
+    return known ? `${known} (HTTP ${status})` : `${fallback} (HTTP ${status})`
   }
   return fallback
 }
