@@ -57,18 +57,23 @@ export default function AiSettings() {
     setError('')
     setSaved(false)
     try {
+      // Semantics backend (AiSettingsService): field null/thiếu = giữ giá trị
+      // cũ, chuỗi rỗng "" -> trimToNull -> xóa thật. Vì vậy field text gửi
+      // nguyên giá trị đã trim (kể cả "") để xóa trắng trên UI là xóa trên DB.
+      // Riêng API key: để trống = giữ key cũ, chỉ xóa qua cờ clear*; khi đã
+      // tick clear thì không gửi key mới (ô nhập bị disable, backend ưu tiên clear).
       const updated = await updateAiSettings({
         preferredAiProvider: provider,
         ollamaModel: ollamaModel.trim(),
-        cloudBaseUrl: cloudBaseUrl.trim() || undefined,
-        cloudModel: cloudModel.trim() || undefined,
-        cloudApiKey: cloudApiKey.trim() || undefined,
+        cloudBaseUrl: cloudBaseUrl.trim(),
+        cloudModel: cloudModel.trim(),
+        cloudApiKey: clearCloudApiKey ? undefined : cloudApiKey.trim() || undefined,
         clearCloudApiKey,
         ingestionAiProvider: ingestionProvider,
-        ingestionAiBaseUrl: ingestionBaseUrl.trim() || undefined,
-        ingestionAiModel: ingestionModel.trim() || undefined,
-        ingestionVisionModel: ingestionVisionModel.trim() || undefined,
-        ingestionAiApiKey: ingestionApiKey.trim() || undefined,
+        ingestionAiBaseUrl: ingestionBaseUrl.trim(),
+        ingestionAiModel: ingestionModel.trim(),
+        ingestionVisionModel: ingestionVisionModel.trim(),
+        ingestionAiApiKey: clearIngestionApiKey ? undefined : ingestionApiKey.trim() || undefined,
         clearIngestionAiApiKey: clearIngestionApiKey,
       })
       apply(updated)
@@ -132,11 +137,18 @@ export default function AiSettings() {
               </label>
               <div className="relative">
                 <KeyRound size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-outline" />
-                <input id="cloud-api-key" className="input pl-10" type="password" autoComplete="off" value={cloudApiKey} onChange={(e) => setCloudApiKey(e.target.value)} placeholder={settings.hasCloudApiKey ? 'Để trống để giữ key đã lưu' : 'Nhập API key'} />
+                <input id="cloud-api-key" className="input pl-10 disabled:cursor-not-allowed disabled:opacity-60" type="password" autoComplete="off" value={cloudApiKey} disabled={clearCloudApiKey} onChange={(e) => setCloudApiKey(e.target.value)} placeholder={clearCloudApiKey ? 'Key đã lưu sẽ bị xóa khi lưu' : settings.hasCloudApiKey ? 'Để trống để giữ key đã lưu' : 'Nhập API key'} />
               </div>
               {settings.hasCloudApiKey && (
                 <label className="mt-2 flex items-center gap-2 text-sm text-on-surface-variant">
-                  <input type="checkbox" checked={clearCloudApiKey} onChange={(e) => setClearCloudApiKey(e.target.checked)} />
+                  <input
+                    type="checkbox"
+                    checked={clearCloudApiKey}
+                    onChange={(e) => {
+                      setClearCloudApiKey(e.target.checked)
+                      if (e.target.checked) setCloudApiKey('')
+                    }}
+                  />
                   Xóa API key đã lưu
                 </label>
               )}
@@ -183,11 +195,18 @@ export default function AiSettings() {
               </label>
               <div className="relative">
                 <KeyRound size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-outline" />
-                <input id="ingestion-api-key" className="input pl-10" type="password" autoComplete="off" value={ingestionApiKey} onChange={(e) => setIngestionApiKey(e.target.value)} placeholder={settings.hasIngestionAiApiKey ? 'Để trống để giữ key đã lưu' : 'Để trống = dùng key mặc định của server'} />
+                <input id="ingestion-api-key" className="input pl-10 disabled:cursor-not-allowed disabled:opacity-60" type="password" autoComplete="off" value={ingestionApiKey} disabled={clearIngestionApiKey} onChange={(e) => setIngestionApiKey(e.target.value)} placeholder={clearIngestionApiKey ? 'Key đã lưu sẽ bị xóa khi lưu' : settings.hasIngestionAiApiKey ? 'Để trống để giữ key đã lưu' : 'Để trống = dùng key mặc định của server'} />
               </div>
               {settings.hasIngestionAiApiKey && (
                 <label className="mt-2 flex items-center gap-2 text-sm text-on-surface-variant">
-                  <input type="checkbox" checked={clearIngestionApiKey} onChange={(e) => setClearIngestionApiKey(e.target.checked)} />
+                  <input
+                    type="checkbox"
+                    checked={clearIngestionApiKey}
+                    onChange={(e) => {
+                      setClearIngestionApiKey(e.target.checked)
+                      if (e.target.checked) setIngestionApiKey('')
+                    }}
+                  />
                   Xóa API key đã lưu
                 </label>
               )}

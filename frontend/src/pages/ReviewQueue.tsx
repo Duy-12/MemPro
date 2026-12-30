@@ -108,7 +108,7 @@ export default function ReviewQueue({ navigate }: { navigate: Navigate }) {
                       )}
                     </p>
                     <p className="mt-0.5 truncate text-sm text-on-surface-variant">
-                      {courseTitle} · {unitTitle} · {node.questionCount} câu hỏi · Mastery {node.masteryLevel}%
+                      {courseTitle} · {unitTitle} · {node.questionCount} câu hỏi · Mastery {Math.min(5, Math.max(0, node.masteryLevel))}/5
                     </p>
                     <p className="mt-0.5 text-xs font-semibold text-warning">
                       {overdueDays > 0 ? `Quá hạn ôn ${overdueDays} ngày` : 'Đến hạn ôn hôm nay'}

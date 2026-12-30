@@ -49,12 +49,16 @@ export default function Learn({ nodeId, navigate }: { nodeId: string; navigate: 
   const [xp, setXp] = useState(0)
   const [feedback, setFeedback] = useState<AttemptResult | null>(null)
   const [busy, setBusy] = useState(false)
+  // Boolean riêng: summary có thể null mà phiên vẫn FAILED_OUT_OF_HEARTS,
+  // không dùng failedSummary làm điều kiện render (sẽ kẹt phiên khi null).
+  const [failed, setFailed] = useState(false)
   const [failedSummary, setFailedSummary] = useState<string | null>(null)
   const [completed, setCompleted] = useState<CompleteResult | null>(null)
 
   const start = useCallback(() => {
     setError('')
     setFeedback(null)
+    setFailed(false)
     setFailedSummary(null)
     setCompleted(null)
     setPassed(new Set())
@@ -64,7 +68,10 @@ export default function Learn({ nodeId, navigate }: { nodeId: string; navigate: 
         setHearts(s.heartsRemaining)
         setXp(s.xpEarned)
         setCurrentId(s.questions[0]?.id ?? null)
-        if (s.status === 'FAILED_OUT_OF_HEARTS') setFailedSummary(s.summaryMarkdown)
+        if (s.status === 'FAILED_OUT_OF_HEARTS') {
+          setFailed(true)
+          setFailedSummary(s.summaryMarkdown ?? null)
+        }
       })
       .catch((e) => setError(errorMessage(e, 'Không mở được phiên học.')))
   }, [nodeId])
@@ -89,7 +96,8 @@ export default function Learn({ nodeId, navigate }: { nodeId: string; navigate: 
       }
       setFeedback(result)
       if (result.sessionStatus === 'FAILED_OUT_OF_HEARTS') {
-        setFailedSummary(result.summaryMarkdown ?? session.summaryMarkdown)
+        setFailed(true)
+        setFailedSummary(result.summaryMarkdown ?? session.summaryMarkdown ?? null)
       }
     } catch (e) {
       setError(errorMessage(e, 'Không gửi được câu trả lời.'))
@@ -142,12 +150,12 @@ export default function Learn({ nodeId, navigate }: { nodeId: string; navigate: 
       title={session.nodeTitle}
       isBoss={session.isBossNode}
       progress={questions.length ? (passed.size / questions.length) * 100 : 0}
-      counter={completed || failedSummary !== null ? undefined : `${Math.min(currentNumber, questions.length)} / ${questions.length}`}
+      counter={completed || failed ? undefined : `${Math.min(currentNumber, questions.length)} / ${questions.length}`}
       hearts={hearts}
     >
       {completed ? (
         <CompletedView result={completed} nodeTitle={session.nodeTitle} onBack={backToPath} />
-      ) : failedSummary !== null ? (
+      ) : failed ? (
         <OutOfHeartsView summary={failedSummary} onRetry={start} onBack={backToPath} />
       ) : allPassed && !feedback ? (
         <div className="card enter mx-auto max-w-[640px] p-8 text-center">
@@ -483,7 +491,13 @@ function OutOfHeartsView({ summary, onRetry, onBack }: { summary: string | null;
       </div>
       <section className="card mt-5 p-6">
         <p className="eyebrow">Theory summary</p>
-        {summary ? <Markdown className="mt-3">{summary}</Markdown> : <p className="mt-3 text-sm text-on-surface-variant">Node này chưa có tóm tắt lý thuyết.</p>}
+        {summary ? (
+          <Markdown className="mt-3">{summary}</Markdown>
+        ) : (
+          <p className="mt-3 text-sm text-on-surface-variant">
+            Node này chưa có tóm tắt lý thuyết để hiển thị. Bạn vẫn có thể thi lại ngay, hoặc quay về Learning path để ôn các node trước rồi thử lại.
+          </p>
+        )}
       </section>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         <button className="btn-secondary" onClick={onBack}>Về Learning path</button>
@@ -515,7 +529,7 @@ function CompletedView({ result, nodeTitle, onBack }: { result: CompleteResult; 
         </div>
         <div className="rounded-lg bg-success-container p-4">
           <CheckCircle2 size={20} className="mx-auto text-success" />
-          <p className="mt-1 text-lg font-extrabold tabular-nums">{result.masteryLevel}/3</p>
+          <p className="mt-1 text-lg font-extrabold tabular-nums">{Math.min(5, Math.max(0, result.masteryLevel))}/5</p>
           <p className="text-xs text-on-surface-variant">Mastery</p>
         </div>
       </div>
