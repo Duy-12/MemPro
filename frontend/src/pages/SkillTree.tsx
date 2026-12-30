@@ -18,11 +18,14 @@ import {
   type SkillTree as SkillTreeData,
   type UnitTree,
 } from '../api/client'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, ErrorState, Loading, ProgressBar } from '../components/ui'
+import i18n, { formatDate, formatNumber } from '../i18n'
 import type { Navigate } from '../lib/nav'
 
 /** Màn hình 03 · Course learning path — GET skill-tree + PATCH reorder (@dnd-kit). */
 export default function SkillTree({ courseId, navigate }: { courseId: string; navigate: Navigate }) {
+  const { t } = useTranslation()
   const [tree, setTree] = useState<SkillTreeData | null>(null)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
@@ -34,7 +37,7 @@ export default function SkillTree({ courseId, navigate }: { courseId: string; na
     setError('')
     getSkillTree(courseId)
       .then(setTree)
-      .catch((e) => setError(errorMessage(e, 'Không tải được lộ trình học.')))
+      .catch((e) => setError(errorMessage(e, i18n.t('skillTree.loadFailed'))))
   }, [courseId])
 
   useEffect(load, [load])
@@ -50,7 +53,7 @@ export default function SkillTree({ courseId, navigate }: { courseId: string; na
       )
       setTree(saved)
     } catch (e) {
-      setSaveError(errorMessage(e, 'Không lưu được thứ tự mới. Đang tải lại lộ trình…'))
+      setSaveError(errorMessage(e, t('skillTree.saveOrderFailed')))
       load()
     } finally {
       setSaving(false)
@@ -85,30 +88,30 @@ export default function SkillTree({ courseId, navigate }: { courseId: string; na
   }
 
   if (error) return <ErrorState message={error} onRetry={load} />
-  if (!tree) return <Loading label="Đang tải lộ trình học…" />
+  if (!tree) return <Loading label={t('skillTree.loadingPath')} />
 
   const totalNodes = tree.units.reduce((sum, u) => sum + u.nodes.length, 0)
   const completed = tree.units.reduce((sum, u) => sum + u.nodes.filter((n) => n.status === 'COMPLETED').length, 0)
 
   return (
     <div className="enter mx-auto max-w-[820px]">
-      <p className="eyebrow">My courses / Course path</p>
+      <p className="eyebrow">{t('skillTree.eyebrow')}</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[34px] leading-[40px] font-bold tracking-tight">
             {tree.title}
             {tree.courseCode ? <span className="text-on-surface-variant"> - {tree.courseCode}</span> : null}
           </h1>
-          <p className="mt-1 text-sm text-on-surface-variant">Master one concept at a time, then take on the unit boss.</p>
+          <p className="mt-1 text-sm text-on-surface-variant">{t('skillTree.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary" onClick={() => navigate({ name: 'upload', courseId })}>
-            <Upload size={16} /> Upload material
+            <Upload size={16} /> {t('nav.uploadMaterial')}
           </button>
           {totalNodes > 0 && (
             <button className={editing ? 'btn-primary' : 'btn-secondary'} onClick={() => setEditing(!editing)} disabled={saving}>
               {saving ? <LoaderCircle className="spin" size={16} /> : <GripVertical size={16} />}
-              {editing ? 'Xong' : 'Edit order (drag & drop)'}
+              {t(editing ? 'skillTree.doneEditing' : 'skillTree.editOrder')}
             </button>
           )}
         </div>
@@ -118,8 +121,8 @@ export default function SkillTree({ courseId, navigate }: { courseId: string; na
         <div className="card mt-6 flex items-center gap-4 p-5">
           <div className="flex-1">
             <div className="mb-1.5 flex justify-between text-xs font-semibold text-on-surface-variant">
-              <span>Tiến độ môn học</span>
-              <span className="tabular-nums">{completed} / {totalNodes} node · {Math.round((completed / totalNodes) * 100)}%</span>
+              <span>{t('skillTree.courseProgress')}</span>
+              <span className="tabular-nums">{t('skillTree.progressSummary', { completed, total: totalNodes, percent: formatNumber(Math.round((completed / totalNodes) * 100)) })}</span>
             </div>
             <ProgressBar value={(completed / totalNodes) * 100} tone="success" />
           </div>
@@ -128,18 +131,18 @@ export default function SkillTree({ courseId, navigate }: { courseId: string; na
       {saveError && <p className="mt-4 rounded-md bg-error-container px-4 py-3 text-sm text-error" role="alert">{saveError}</p>}
       {editing && (
         <p className="mt-4 rounded-md bg-primary-container px-4 py-3 text-sm text-on-primary-container">
-          Kéo thả để đổi thứ tự chương/node (kể cả chuyển node sang chương khác). Backend sẽ dựng lại chuỗi mở khóa và boss node cuối mỗi chương.
+          {t('skillTree.editingHint')}
         </p>
       )}
 
       {tree.units.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            title="Lộ trình đang trống"
-            hint="Tải lên giáo trình, slide hoặc ghi chú để AI dựng Skill Tree cho môn học này."
+            title={t('skillTree.emptyTitle')}
+            hint={t('skillTree.emptyHint')}
             action={
               <button className="btn-primary" onClick={() => navigate({ name: 'upload', courseId })}>
-                <Upload size={16} /> Upload material
+                <Upload size={16} /> {t('nav.uploadMaterial')}
               </button>
             }
           />
@@ -160,6 +163,7 @@ export default function SkillTree({ courseId, navigate }: { courseId: string; na
 }
 
 function UnitSection({ unit, unitIndex, editing, navigate }: { unit: UnitTree; unitIndex: number; editing: boolean; navigate: Navigate }) {
+  const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: unit.id,
     data: { type: 'unit' },
@@ -171,16 +175,16 @@ function UnitSection({ unit, unitIndex, editing, navigate }: { unit: UnitTree; u
     <section ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.6 : 1 }}>
       <header className="card flex items-center gap-3 bg-spotlight px-5 py-4 text-white">
         {editing && (
-          <button className="cursor-grab touch-none text-white/60 hover:text-white" aria-label="Kéo đổi thứ tự chương" {...attributes} {...listeners}>
+          <button className="cursor-grab touch-none text-white/60 hover:text-white" aria-label={t('skillTree.dragUnitAria')} {...attributes} {...listeners}>
             <GripVertical size={19} />
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-primary-glow uppercase">Unit {unitIndex + 1}</p>
+          <p className="text-[11px] font-bold tracking-[0.14em] text-primary-glow uppercase">{t('common.unitLabel', { index: unitIndex + 1 })}</p>
           <h2 className="truncate text-lg font-bold">{unit.title}</h2>
           {unit.description && <p className="truncate text-sm text-white/60">{unit.description}</p>}
         </div>
-        <span className="pill bg-white/10 text-white tabular-nums">{mastered} / {unit.nodes.length} mastered</span>
+        <span className="pill bg-white/10 text-white tabular-nums">{t('skillTree.mastered', { mastered, total: unit.nodes.length })}</span>
       </header>
 
       <SortableContext items={unit.nodes.map((n) => n.id)} strategy={verticalListSortingStrategy}>
@@ -188,7 +192,7 @@ function UnitSection({ unit, unitIndex, editing, navigate }: { unit: UnitTree; u
           {unit.nodes.map((node, nodeIndex) => (
             <NodeRow key={node.id} node={node} offset={nodeIndex % 2 === 0 ? 0 : 56} editing={editing} navigate={navigate} />
           ))}
-          {unit.nodes.length === 0 && <li className="py-6 text-center text-sm text-on-surface-variant">Chương này chưa có node nào.</li>}
+          {unit.nodes.length === 0 && <li className="py-6 text-center text-sm text-on-surface-variant">{t('skillTree.unitEmpty')}</li>}
         </ol>
       </SortableContext>
     </section>
@@ -196,6 +200,7 @@ function UnitSection({ unit, unitIndex, editing, navigate }: { unit: UnitTree; u
 }
 
 function NodeRow({ node, offset, editing, navigate }: { node: LessonNode; offset: number; editing: boolean; navigate: Navigate }) {
+  const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
     data: { type: 'node' },
@@ -220,7 +225,7 @@ function NodeRow({ node, offset, editing, navigate }: { node: LessonNode; offset
       className="flex items-center gap-4 py-3"
     >
       {editing && (
-        <button className="cursor-grab touch-none text-outline hover:text-primary" aria-label={`Kéo node ${node.title}`} {...attributes} {...listeners}>
+        <button className="cursor-grab touch-none text-outline hover:text-primary" aria-label={t('skillTree.dragNodeAria', { title: node.title })} {...attributes} {...listeners}>
           <GripVertical size={19} />
         </button>
       )}
@@ -228,21 +233,21 @@ function NodeRow({ node, offset, editing, navigate }: { node: LessonNode; offset
         className={`node-3d grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full ${circle} ${!locked && !completedNode ? 'node-active-ring' : ''}`}
         disabled={!playable || editing}
         onClick={() => navigate({ name: 'learn', nodeId: node.id })}
-        aria-label={locked ? `${node.title} (đang khóa)` : `Học ${node.title}`}
-        title={locked ? 'Hoàn thành node trước để mở khóa' : node.questionCount === 0 ? 'Node chưa có câu hỏi' : `Học: ${node.title}`}
+        aria-label={t(locked ? 'skillTree.nodeLockedAria' : 'skillTree.learnNodeAria', { title: node.title })}
+        title={locked ? t('skillTree.unlockHint') : node.questionCount === 0 ? t('skillTree.noQuestionsTitle') : t('skillTree.learnNodeTitle', { title: node.title })}
       >
         {node.isBossNode ? <Crown size={28} /> : node.isCracked ? <HeartCrack size={27} /> : completedNode ? <Check size={28} strokeWidth={3} /> : locked ? <Lock size={24} /> : <Play size={26} className="fill-current" />}
       </button>
       <div className="min-w-0">
         <p className={`font-bold ${locked ? 'text-outline' : 'text-on-surface'}`}>
           {node.title}
-          {node.isBossNode && <span className="pill ml-2 bg-warning-container text-warning">Unit Boss</span>}
-          {node.isCracked && <span className="pill ml-2 bg-warning-container text-warning">Cần ôn lại</span>}
+          {node.isBossNode && <span className="pill ml-2 bg-warning-container text-warning">{t('common.unitBoss')}</span>}
+          {node.isCracked && <span className="pill ml-2 bg-warning-container text-warning">{t('skillTree.needsReview')}</span>}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant">
-          <span>{node.questionCount} câu hỏi</span>
+          <span>{t('common.questions', { count: node.questionCount })}</span>
           {completedNode && (
-            <span className="inline-flex items-center gap-0.5 text-warning" aria-label={`Mastery ${Math.min(5, Math.max(0, node.masteryLevel))} trên 5`}>
+            <span className="inline-flex items-center gap-0.5 text-warning" aria-label={t('skillTree.masteryAria', { level: Math.min(5, Math.max(0, node.masteryLevel)) })}>
               {Array.from({ length: 5 }, (_, i) => (
                 <Star key={i} size={13} className={i < node.masteryLevel ? 'fill-warning-bright text-warning-bright' : 'text-outline-strong'} />
               ))}
@@ -250,9 +255,9 @@ function NodeRow({ node, offset, editing, navigate }: { node: LessonNode; offset
             </span>
           )}
           {node.nextReviewAt && completedNode && (
-            <span>Ôn lại: {new Date(node.nextReviewAt).toLocaleDateString('vi-VN')}</span>
+            <span>{t('skillTree.reviewOn', { date: formatDate(node.nextReviewAt) })}</span>
           )}
-          {locked && <span>Hoàn thành node trước để mở khóa</span>}
+          {locked && <span>{t('skillTree.unlockHint')}</span>}
         </p>
       </div>
     </li>

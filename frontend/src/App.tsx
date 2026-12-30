@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from './i18n'
 import { errorMessage, getCurrentUser, isUnauthorized, TOKEN_KEY, UNAUTHORIZED_EVENT } from './api/client'
 import Layout from './components/Layout'
 import { ErrorState, Loading } from './components/ui'
@@ -14,6 +16,7 @@ import Upload from './pages/Upload'
 const PUBLIC_ROUTES: Route['name'][] = ['sign-in', 'sign-up', 'forgot-password']
 
 export default function App() {
+  const { t } = useTranslation()
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash))
   const [email, setEmail] = useState<string | null>(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
@@ -46,7 +49,7 @@ export default function App() {
           setEmail(null)
         } else {
           // Mạng/500: token có thể vẫn tốt, không đá user ra khỏi phiên.
-          setAuthError(errorMessage(e, 'Không kiểm tra được phiên đăng nhập.'))
+          setAuthError(errorMessage(e, i18n.t('app.sessionCheckFailed')))
         }
       })
       .finally(() => setCheckingAuth(false))
@@ -84,7 +87,7 @@ export default function App() {
   if (checkingAuth) {
     return (
       <main className="grid min-h-screen place-items-center bg-surface">
-        <Loading label="Đang kiểm tra phiên đăng nhập…" />
+        <Loading label={t('app.checkingSession')} />
       </main>
     )
   }
@@ -94,12 +97,12 @@ export default function App() {
       <main className="grid min-h-screen place-items-center bg-surface px-5">
         <div className="w-full max-w-[560px]">
           <ErrorState
-            message={`${authError} Phiên đăng nhập của bạn vẫn được giữ — kiểm tra kết nối/backend rồi thử lại.`}
+            message={t('app.sessionKept', { error: authError })}
             onRetry={checkAuth}
           />
           <p className="mt-4 text-center">
             <button className="text-sm font-semibold text-on-surface-variant hover:text-primary" onClick={signOut}>
-              Đăng nhập lại bằng tài khoản khác
+              {t('app.signInOtherAccount')}
             </button>
           </p>
         </div>
@@ -120,14 +123,14 @@ export default function App() {
 
   const breadcrumb =
     route.name === 'ai-settings'
-      ? 'AI settings'
+      ? t('nav.aiSettings')
       : route.name === 'skill-tree'
-        ? 'Learning path'
+        ? t('nav.learningPath')
         : route.name === 'upload'
-          ? 'Upload material'
+          ? t('nav.uploadMaterial')
           : route.name === 'review-queue'
-            ? 'Review queue'
-            : 'My courses'
+            ? t('nav.reviewQueue')
+            : t('nav.myCourses')
 
   return (
     <Layout route={route} navigate={navigate} email={email} onSignOut={signOut} breadcrumb={breadcrumb}>

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import i18n from '../i18n'
 
 export const TOKEN_KEY = 'edupath_access_token'
 
@@ -46,33 +47,87 @@ api.interceptors.response.use(
   },
 )
 
-const HTTP_ERROR_MESSAGES: Record<number, string> = {
-  400: 'Yêu cầu không hợp lệ.',
-  401: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-  403: 'Bạn không có quyền thực hiện thao tác này.',
-  404: 'Không tìm thấy dữ liệu yêu cầu.',
-  409: 'Dữ liệu đang xung đột với trạng thái hiện tại.',
-  413: 'File vượt quá giới hạn dung lượng cho phép (tối đa 25 MB).',
-  429: 'Quá nhiều yêu cầu. Vui lòng chờ một lát rồi thử lại.',
-  500: 'Máy chủ gặp lỗi nội bộ.',
-  502: 'Máy chủ tạm thời không phản hồi.',
-  503: 'Dịch vụ tạm thời không khả dụng.',
-  504: 'Máy chủ phản hồi quá lâu.',
+const HTTP_ERROR_KEYS = {
+  400: 'errors.status400',
+  401: 'errors.status401',
+  403: 'errors.status403',
+  404: 'errors.status404',
+  409: 'errors.status409',
+  413: 'errors.status413',
+  429: 'errors.status429',
+  500: 'errors.status500',
+  502: 'errors.status502',
+  503: 'errors.status503',
+  504: 'errors.status504',
+} as const
+
+/**
+ * Mã lỗi backend (field `code` trong ProblemDetail) -> key i18n errors.<code>.
+ * Backend chưa gửi code thì errorMessage fallback message/status như cũ.
+ */
+const ERROR_CODE_KEYS = {
+  VALIDATION_ERROR: 'errors.VALIDATION_ERROR',
+  UNAUTHORIZED: 'errors.UNAUTHORIZED',
+  FORBIDDEN: 'errors.FORBIDDEN',
+  NOT_FOUND: 'errors.NOT_FOUND',
+  CONFLICT: 'errors.CONFLICT',
+  INTERNAL_ERROR: 'errors.INTERNAL_ERROR',
+  INGESTION_CONTENT_FILTER: 'errors.INGESTION_CONTENT_FILTER',
+  INGESTION_RATE_LIMIT: 'errors.INGESTION_RATE_LIMIT',
+  INGESTION_AUTH: 'errors.INGESTION_AUTH',
+  INGESTION_MODEL_NOT_FOUND: 'errors.INGESTION_MODEL_NOT_FOUND',
+  INGESTION_CONNECTION: 'errors.INGESTION_CONNECTION',
+  INGESTION_UNREADABLE_FILE: 'errors.INGESTION_UNREADABLE_FILE',
+  INGESTION_TOO_LARGE: 'errors.INGESTION_TOO_LARGE',
+  INGESTION_UNKNOWN: 'errors.INGESTION_UNKNOWN',
+  INGESTION_QUEUE_FULL: 'errors.INGESTION_QUEUE_FULL',
+  INVALID_CREDENTIALS: 'errors.INVALID_CREDENTIALS',
+  EMAIL_ALREADY_EXISTS: 'errors.EMAIL_ALREADY_EXISTS',
+  PAYLOAD_TOO_LARGE: 'errors.PAYLOAD_TOO_LARGE',
+  SERVICE_UNAVAILABLE: 'errors.SERVICE_UNAVAILABLE',
+} as const
+
+export type BackendErrorCode = keyof typeof ERROR_CODE_KEYS
+
+/** Dịch một mã lỗi backend sang ngôn ngữ hiện tại; code lạ/thiếu -> null. */
+export function translateErrorCode(code: string | null | undefined): string | null {
+  if (!code) return null
+  const key = ERROR_CODE_KEYS[code as BackendErrorCode]
+  return key ? i18n.t(key) : null
 }
 
 /**
- * Lấy message lỗi từ ProblemDetail của Spring. Khi response không phải JSON
- * (vd trang HTML 413 của nginx) thì suy ra thông điệp từ HTTP status,
- * không hiển thị HTML thô và không che nguyên nhân bằng fallback chung chung.
+ * document.errorMessage từ ingestion có thể kèm mã lỗi dạng tiền tố
+ * (vd "INGESTION_RATE_LIMIT: ..." hoặc "[INGESTION_AUTH] ..."). Nhận diện
+ * tiền tố là một mã đã biết thì dịch theo mã; không thì giữ nguyên message.
  */
-export function errorMessage(error: unknown, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'): string {
-  if (axios.isAxiosError<{ detail?: string; title?: string }>(error)) {
-    if (!error.response) return 'Không thể kết nối máy chủ. Kiểm tra backend đang chạy rồi thử lại.'
+export function translateDocumentError(message: string | null | undefined): string | null {
+  if (!message) return null
+  const match = /^\[?([A-Z][A-Z0-9_]+)\]?\s*[:\-–]?\s*/.exec(message)
+  return translateErrorCode(match?.[1]) ?? message
+}
+
+/**
+ * Lấy message lỗi từ ProblemDetail của Spring, ưu tiên field `code`
+ * (dịch theo ngôn ngữ hiện tại), rồi detail/title của backend. Khi response
+ * không phải JSON (vd trang HTML 413 của nginx) thì suy ra thông điệp từ
+ * HTTP status, không hiển thị HTML thô và không che nguyên nhân bằng
+ * fallback chung chung.
+ */
+export function errorMessage(error: unknown, fallback = i18n.t('errors.generic')): string {
+  if (axios.isAxiosError<{ code?: string; detail?: string; title?: string }>(error)) {
+    if (!error.response) return i18n.t('errors.network')
     const { status, data } = error.response
-    const detail = typeof data === 'object' && data !== null ? (data.detail ?? data.title) : undefined
+    const body = typeof data === 'object' && data !== null ? data : undefined
+    const byCode = translateErrorCode(body?.code)
+    if (byCode) return byCode
+    const detail = body?.detail ?? body?.title
     if (detail) return detail
-    const known = HTTP_ERROR_MESSAGES[status]
-    return known ? `${known} (HTTP ${status})` : `${fallback} (HTTP ${status})`
+    const knownKey = HTTP_ERROR_KEYS[status as keyof typeof HTTP_ERROR_KEYS]
+    return i18n.t('errors.withStatus', {
+      message: knownKey ? i18n.t(knownKey) : fallback,
+      status,
+    })
   }
   // Lỗi plain Error do chính client ném (vd mất kết nối SSE) đã có message rõ ràng.
   if (error instanceof Error && error.message) return error.message
@@ -237,6 +292,8 @@ export interface IngestionProgress {
   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED'
   progress: number
   message: string
+  /** Mã lỗi backend (nếu có) để FE dịch message theo ngôn ngữ hiện tại. */
+  code?: string | null
 }
 
 export async function uploadDocument(
@@ -278,8 +335,15 @@ function isTerminal(status: IngestionProgress['status']): boolean {
 }
 
 function abortError(): Error {
-  const error = new Error('Đã hủy theo dõi tiến độ.')
+  const error = new Error(i18n.t('errors.streamAborted'))
   error.name = 'AbortError'
+  return error
+}
+
+// Nhận diện bằng name thay vì so message: message đổi theo ngôn ngữ hiện tại.
+function unauthorizedStreamError(): Error {
+  const error = new Error(i18n.t('errors.status401'))
+  error.name = 'UnauthorizedStreamError'
   return error
 }
 
@@ -322,8 +386,15 @@ export async function streamIngestion(
   // TypeScript sẽ narrow thành null/never ở các điểm kiểm tra bên dưới.
   const state: { last: IngestionProgress | null } = { last: null }
   const emit = (event: IngestionProgress) => {
-    state.last = event
-    onProgress(event)
+    const byCode = translateErrorCode(event.code)
+    const localized =
+      byCode !== null
+        ? { ...event, message: byCode }
+        : event.status === 'FAILED'
+          ? { ...event, message: translateDocumentError(event.message) ?? event.message }
+          : event
+    state.last = localized
+    onProgress(localized)
   }
   const reachedTerminal = () => state.last !== null && isTerminal(state.last.status)
 
@@ -338,14 +409,14 @@ export async function streamIngestion(
         progress: 100,
         message:
           doc.status === 'COMPLETED'
-            ? 'Document processing completed.'
-            : (doc.errorMessage ?? 'Xử lý tài liệu thất bại.'),
+            ? i18n.t('errors.streamCompleted')
+            : (translateDocumentError(doc.errorMessage) ?? i18n.t('errors.ingestionFailed')),
       })
       return true
     } catch (e) {
       if (signal.aborted) throw abortError()
       // 401 đã được interceptor xử lý (xóa token + về sign-in); không reconnect nữa.
-      if (isUnauthorized(e)) throw new Error(HTTP_ERROR_MESSAGES[401])
+      if (isUnauthorized(e)) throw unauthorizedStreamError()
       return false
     }
   }
@@ -360,10 +431,10 @@ export async function streamIngestion(
       })
       if (response.status === 401) {
         handleUnauthorized()
-        throw new Error(HTTP_ERROR_MESSAGES[401])
+        throw unauthorizedStreamError()
       }
       if (!response.ok || !response.body) {
-        throw new Error(`Không mở được luồng tiến độ (HTTP ${response.status}).`)
+        throw new Error(i18n.t('errors.streamOpenFailed', { status: response.status }))
       }
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
@@ -400,23 +471,20 @@ export async function streamIngestion(
       // Đứt giữa chừng: rơi xuống nhánh reconnect/poll bên dưới.
     } catch (e) {
       if (signal.aborted || (e as Error).name === 'AbortError') throw abortError()
-      if (e instanceof Error && e.message === HTTP_ERROR_MESSAGES[401]) throw e
+      if (e instanceof Error && e.name === 'UnauthorizedStreamError') throw e
       // Lỗi mạng/HTTP khi mở hoặc đọc luồng: cũng reconnect/poll như đứt giữa chừng.
     }
 
     if (await pollTerminal()) return
     if (attempt >= MAX_STREAM_RECONNECTS) {
-      throw new Error(
-        'Mất kết nối theo dõi tiến độ và chưa xác nhận được trạng thái tài liệu. ' +
-          'Tài liệu có thể vẫn đang được xử lý trên máy chủ — bấm "Kiểm tra lại trạng thái" để theo dõi tiếp, không cần tải file lên lại.',
-      )
+      throw new Error(i18n.t('errors.streamLost'))
     }
     const waitMs = Math.min(1000 * 2 ** attempt, 10_000)
     emit({
       documentId,
       status: state.last?.status ?? 'PROCESSING',
       progress: state.last?.progress ?? 0,
-      message: `Mất kết nối tiến độ, đang kết nối lại (lần ${attempt + 1}/${MAX_STREAM_RECONNECTS})…`,
+      message: i18n.t('errors.streamReconnecting', { attempt: attempt + 1, max: MAX_STREAM_RECONNECTS }),
     })
     await sleep(waitMs, signal)
   }

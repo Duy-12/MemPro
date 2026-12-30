@@ -1,15 +1,19 @@
 import { AlertTriangle, Heart, HeartCrack, LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../i18n'
 
-export function Loading({ label = 'Đang tải…' }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center justify-center gap-3 py-16 text-sm font-medium text-on-surface-variant">
-      <LoaderCircle className="spin text-primary" size={22} /> {label}
+      <LoaderCircle className="spin text-primary" size={22} /> {label ?? t('common.loading')}
     </div>
   )
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useTranslation()
   return (
     <div className="card enter flex flex-col items-center gap-3 px-6 py-12 text-center" role="alert">
       <span className="grid h-12 w-12 place-items-center rounded-full bg-error-container text-error">
@@ -18,7 +22,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <p className="max-w-md text-sm text-on-surface-variant">{message}</p>
       {onRetry && (
         <button className="btn-secondary" onClick={onRetry}>
-          Thử lại
+          {t('common.retry')}
         </button>
       )}
     </div>
@@ -37,8 +41,9 @@ export function EmptyState({ title, hint, action }: { title: string; hint: strin
 
 /** 5 tim theo Stitch màn hình học (05–10). */
 export function Hearts({ remaining }: { remaining: number }) {
+  const { t } = useTranslation()
   return (
-    <span className="inline-flex items-center gap-1" aria-label={`${remaining} trên 5 tim`}>
+    <span className="inline-flex items-center gap-1" aria-label={t('common.heartsAria', { remaining })}>
       {Array.from({ length: 5 }, (_, i) =>
         i < remaining ? (
           <Heart key={i} size={20} className="fill-error-bright text-error-bright" />
@@ -46,7 +51,7 @@ export function Hearts({ remaining }: { remaining: number }) {
           <HeartCrack key={i} size={20} className="text-outline-strong" />
         ),
       )}
-      <span className="ml-1 text-sm font-bold text-on-surface tabular-nums">{remaining} / 5</span>
+      <span className="ml-1 text-sm font-bold text-on-surface tabular-nums">{formatNumber(remaining)} / 5</span>
     </span>
   )
 }
