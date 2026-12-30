@@ -1,0 +1,52 @@
+# PROGRESS LOG — NHẬT KÝ TRIỂN KHAI & PHÊ DUYỆT DỰ ÁN EDUPATH AI
+
+> **Quy tắc cập nhật:** File này chỉ ghi nhận các hạng mục đã hoàn thành và **đã được chủ dự án (Duy) kiểm tra & phê duyệt**. AI tiếp theo đọc mục **Trạng thái hiện tại** và **Bước tiếp theo** để làm tiếp ngay lập tức.
+
+---
+
+## 📍 TRẠNG THÁI HIỆN TẠI (CURRENT SNAPSHOT)
+
+- **Giai đoạn hiện tại:** Gói 2 — Hybrid Document Parser (Tika + PDFBox Vision OCR) & Skill Tree AI Generator (Structured Output + SSE).
+- **Trạng thái build:** `mvn test` 34/34 pass (`BUILD SUCCESS`). Docker Compose (`postgres`, `minio` qua `pgsty/minio:latest`, `backend`) chạy ổn định, Flyway V1 & V2 đã áp dụng sạch, E2E upload PDF có ảnh & công thức toán qua Gemini Vision OCR + Structured Output + SSE hoàn tất không lỗi.
+- **Bước tiếp theo cần làm:**
+  1. Triển khai **Gói 3: Course/Skill Tree REST API (CRUD, đọc Skill Tree, drag & drop reorder) & Learning Engine (5 tim, Feynman >= 75% qua Ollama `qwen3:8b`, SM-2 Cracked Nodes)**.
+  2. Xây dựng giao diện Frontend tương ứng (Skill Tree map, upload tài liệu + SSE progress bar, màn hình học & cài đặt AI).
+
+---
+
+## ✅ LỊCH SỬ CÁC HẠNG MỤC ĐÃ DUYỆT (APPROVED LOG)
+
+### [2026-12-30 10:58] — Tách biệt Hybrid AI Routing, Fix MinIO/SSE & Kiểm thử E2E Gói 2
+- **Thực hiện bởi:** Gemini Helium (Coding Agent)
+- **Trạng thái:** `[APPROVED]`
+- **Chi tiết công việc:**
+  - Tách biệt cấu hình AI trên `application.yml`, `User`, DTOs, `AiSettingsService` và `DynamicAiClientFactory` (kèm Flyway migration `V2__split_ai_model_configs.sql`): giữ Ollama `qwen3:8b` cho `getStudyClient` (chấm Feynman/tác vụ nhẹ), dùng Cloud OpenAI-compatible (`CLOUD_AI_*` / `INGESTION_AI_*`) cho `getIngestionClient` (`SkillTreeAiGenerator`) và `getVisionClient` (`HybridDocumentParser`), hỗ trợ chế độ Offline 100% fallback sang Ollama `qwen2.5vl:7b`.
+  - Bổ sung `CloudUrlValidator` chặn SSRF (hostname nội bộ, loopback, private IP, link-local/metadata, IPv4-mapped IPv6, numeric IP, userinfo/query/fragment) tại cả `AiSettingsService` và `DynamicAiClientFactory`.
+  - Đồng bộ truyền biến `SPRING_AI_OLLAMA_BASE_URL`, `OLLAMA_DEFAULT_MODEL`, `CLOUD_AI_BASE_URL`, `CLOUD_AI_API_KEY`, `CLOUD_AI_MODEL` từ `.env` vào container `backend` trong `docker-compose.yml` và cập nhật `.env.example`, `frontend/src/api/client.ts`, tài liệu DB/API (`erd.mmd`, `migration-history.md`, `api-specification.md`).
+  - Khắc phục image MinIO bị khóa anonymous pull (`quay.io/minio/minio` trả `401`) sang `pgsty/minio:latest` trong `docker-compose.yml` và `AGENT.md`.
+  - Sửa 2 lỗi Spring Security 6 phát hiện khi test live: thêm handler `ResponseStatusException` trả `ProblemDetail` trong `ApiExceptionHandler.java` (trả đúng `400` thay vì `401` khi chặn SSRF) và cho phép `DispatcherType.ASYNC` / `DispatcherType.ERROR` trong `SecurityConfig.java` (hết lỗi `AuthorizationDeniedException` khi đóng `SseEmitter`).
+  - Kiểm thử đạt: `mvn -f backend/pom.xml -o test` **34/34 pass**; Flyway V1 & V2 áp dụng sạch; E2E upload PDF có ảnh & công thức toán qua MinIO + Gemini `gemini-3.5-flash-lite` Vision OCR (`$a^2 + b^2 = c^2$`) + Structured Output (1 Unit, 3 Lesson Nodes, 6 Questions đủ 4 loại & 3 cấp độ) + SSE stream (`10% -> 35% -> 85% -> 100%`) hoàn tất với 0 lỗi trong backend log.
+- **Files chính đã tạo/sửa:** `backend/src/main/resources/db/migration/V2__split_ai_model_configs.sql`, `backend/src/main/java/com/duy/edupath/config/CloudUrlValidator.java`, `backend/src/main/java/com/duy/edupath/config/DynamicAiClientFactory.java`, `backend/src/main/java/com/duy/edupath/auth/User.java`, `backend/src/main/java/com/duy/edupath/auth/AiSettingsResponse.java`, `backend/src/main/java/com/duy/edupath/auth/AiSettingsUpdateRequest.java`, `backend/src/main/java/com/duy/edupath/auth/AiSettingsService.java`, `backend/src/main/java/com/duy/edupath/ingestion/HybridDocumentParser.java`, `backend/src/main/java/com/duy/edupath/ingestion/SkillTreeAiGenerator.java`, `backend/src/main/java/com/duy/edupath/common/ApiExceptionHandler.java`, `backend/src/main/java/com/duy/edupath/config/SecurityConfig.java`, `backend/src/main/resources/application.yml`, `docker-compose.yml`, `.env.example`, `frontend/src/api/client.ts`, `AGENT.md`, `docs/database/erd.mmd`, `docs/database/migration-history.md`, `docs/architecture/api-specification.md`.
+
+### [2026-12-29] — Thiết kế Kiến trúc, Database Schema & Khởi tạo Hạ tầng
+- **Thực hiện bởi:** Gemini (Architect) & Coding Agent
+- **Trạng thái:** `[APPROVED]`
+- **Chi tiết công việc:**
+  - Chốt toàn bộ kiến trúc hệ thống, luồng nghiệp vụ 5 tim, chấm điểm Feynman (>= 75%), SM-2 Cracked Nodes, và Hybrid AI Routing (`qwen3:8b` Ollama + Cloud API).
+  - Khởi tạo cấu trúc Monorepo (`backend/`, `frontend/`, `docs/`), `docker-compose.yml` (cập nhật registry `quay.io/minio/minio`), và `V1__init_schema.sql`.
+  - Tạo bộ tài liệu thiết kế trong `docs/` (ERD, Use Case, Sequence Diagram, API Specification) và file quy chuẩn `AGENTS.md`.
+- **Files chính:** `docker-compose.yml`, `AGENTS.md`, `docs/PROGRESS_LOG.md`, `backend/src/main/resources/db/migration/V1__init_schema.sql`.
+
+---
+
+## 📝 MẪU GHI LOG CHO CÁC AI SAU (COPY & ĐIỀN KHI ĐƯỢC DUYỆT)
+
+```markdown
+### [YYYY-MM-DD HH:mm] — <Tên / Gói Năng Tên Tính>
+- **Thực hiện bởi:** <Tên / 3 AI, Claude DeepSeek Gemini Model Qwen VD:>
+- **Trạng thái:** `[APPROVED]`
+- **Chi tiết công việc:**
+  - <Mô bug fix gọn hoàn hoặc ngắn năng thiện tính tả đã>
+  - <Kết chạy kiểm quả thử đã>
+- **Files chính đã tạo/sửa:** `path/to/file1`, `path/to/file2`.
+```

@@ -88,7 +88,17 @@ public class DocumentUploadService {
         document.setFileName(fileName);
         document.setFileUrl(objectKey);
         document.setFileType(detectedType.fileType());
-        return documentRepository.save(document);
+        try {
+            // Flush inside the try block so a database failure cannot leave an orphaned MinIO object.
+            return documentRepository.saveAndFlush(document);
+        } catch (RuntimeException exception) {
+            try {
+                storageService.delete(objectKey);
+            } catch (Exception cleanupException) {
+                exception.addSuppressed(cleanupException);
+            }
+            throw exception;
+        }
     }
 
     private void validateTargetUnit(Course course, IngestionMode mode, UUID targetUnitId) {
