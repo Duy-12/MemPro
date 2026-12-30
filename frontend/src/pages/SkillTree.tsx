@@ -242,11 +242,11 @@ function NodeRow({ node, offset, editing, navigate }: { node: LessonNode; offset
         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant">
           <span>{node.questionCount} câu hỏi</span>
           {completedNode && (
-            <span className="inline-flex items-center gap-0.5 text-warning" aria-label={`Mastery ${node.masteryLevel} trên 3`}>
-              {Array.from({ length: 3 }, (_, i) => (
+            <span className="inline-flex items-center gap-0.5 text-warning" aria-label={`Mastery ${Math.min(5, Math.max(0, node.masteryLevel))} trên 5`}>
+              {Array.from({ length: 5 }, (_, i) => (
                 <Star key={i} size={13} className={i < node.masteryLevel ? 'fill-warning-bright text-warning-bright' : 'text-outline-strong'} />
               ))}
-              <span className="ml-1 font-semibold text-on-surface-variant">{node.masteryLevel}/3</span>
+              <span className="ml-1 font-semibold text-on-surface-variant">{Math.min(5, Math.max(0, node.masteryLevel))}/5</span>
             </span>
           )}
           {node.nextReviewAt && completedNode && (

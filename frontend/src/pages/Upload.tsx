@@ -25,6 +25,9 @@ export default function Upload({ courseId, navigate }: { courseId: string; navig
   const [progress, setProgress] = useState<IngestionProgress | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Tài liệu đã upload nhưng chưa xác nhận terminal: cho phép kiểm tra lại
+  // trạng thái (reconnect SSE/poll) mà không upload file lần nữa.
+  const [pendingDoc, setPendingDoc] = useState<{ documentId: string; streamUrl: string } | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const abortRef = useRef<AbortController | null>(null)
 
@@ -47,14 +50,38 @@ export default function Upload({ courseId, navigate }: { courseId: string; navig
     setBusy(true)
     setError('')
     setProgress(null)
+    setPendingDoc(null)
     try {
       const uploaded = await uploadDocument(courseId, file, mode, targetUnitId || undefined)
       setProgress({ documentId: uploaded.documentId, status: 'PENDING', progress: 0, message: 'Đã nhận tài liệu, đang chờ xử lý…' })
-      const controller = new AbortController()
-      abortRef.current = controller
-      await streamIngestion(uploaded.streamUrl, setProgress, controller.signal)
+      const doc = { documentId: uploaded.documentId, streamUrl: uploaded.streamUrl }
+      setPendingDoc(doc)
+      await watch(doc)
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError(errorMessage(e, 'Tải tài liệu lên thất bại.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // streamIngestion chỉ resolve ở trạng thái terminal; throw nghĩa là chưa
+  // xác nhận được trạng thái -> giữ pendingDoc để bấm kiểm tra lại.
+  async function watch(doc: { documentId: string; streamUrl: string }) {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    await streamIngestion(doc.streamUrl, doc.documentId, setProgress, controller.signal)
+    setPendingDoc(null)
+  }
+
+  async function recheck() {
+    if (!pendingDoc || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await watch(pendingDoc)
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setError(errorMessage(e, 'Chưa kiểm tra lại được trạng thái tài liệu.'))
     } finally {
       setBusy(false)
     }
@@ -177,7 +204,16 @@ export default function Upload({ courseId, navigate }: { courseId: string; navig
         </div>
       )}
 
-      {error && <p className="mt-6 rounded-md bg-error-container px-4 py-3 text-sm text-error" role="alert">{error}</p>}
+      {error && (
+        <div className="mt-6 rounded-md bg-error-container px-4 py-3 text-sm text-error" role="alert">
+          <p>{error}</p>
+          {pendingDoc && (
+            <button className="btn-secondary mt-3" onClick={recheck} disabled={busy}>
+              {busy ? <LoaderCircle className="spin" size={16} /> : null} Kiểm tra lại trạng thái
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="mt-8 flex justify-end gap-2">
         <button className="btn-secondary" onClick={() => navigate({ name: 'skill-tree', courseId })} disabled={busy}>

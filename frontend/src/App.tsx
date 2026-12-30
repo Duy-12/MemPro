@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getCurrentUser, TOKEN_KEY } from './api/client'
+import { errorMessage, getCurrentUser, isUnauthorized, TOKEN_KEY, UNAUTHORIZED_EVENT } from './api/client'
 import Layout from './components/Layout'
-import { Loading } from './components/ui'
+import { ErrorState, Loading } from './components/ui'
 import { parseHash, routeToHash, type Navigate, type Route } from './lib/nav'
 import AiSettings from './pages/AiSettings'
 import { AuthPage, ForgotPasswordPage } from './pages/Auth'
@@ -17,6 +17,8 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash))
   const [email, setEmail] = useState<string | null>(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
+  // Lỗi kiểm tra phiên không phải 401 (mạng/500): giữ token, hiện lỗi + thử lại.
+  const [authError, setAuthError] = useState('')
 
   const navigate: Navigate = useCallback((next) => {
     window.location.hash = routeToHash(next)
@@ -28,27 +30,54 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  useEffect(() => {
+  const checkAuth = useCallback(() => {
     if (!localStorage.getItem(TOKEN_KEY)) {
       setCheckingAuth(false)
       return
     }
+    setCheckingAuth(true)
+    setAuthError('')
     getCurrentUser()
       .then((user) => setEmail(user.email))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch((e) => {
+        if (isUnauthorized(e)) {
+          // Đúng 401 mới xóa token (interceptor cũng đã xử lý + redirect).
+          localStorage.removeItem(TOKEN_KEY)
+          setEmail(null)
+        } else {
+          // Mạng/500: token có thể vẫn tốt, không đá user ra khỏi phiên.
+          setAuthError(errorMessage(e, 'Không kiểm tra được phiên đăng nhập.'))
+        }
+      })
       .finally(() => setCheckingAuth(false))
   }, [])
 
+  useEffect(checkAuth, [checkAuth])
+
+  // 401 giữa phiên (axios interceptor / SSE): xóa state đăng nhập tại đây để
+  // route guard không đẩy ngược từ sign-in về dashboard.
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setEmail(null)
+      setAuthError('')
+      setCheckingAuth(false)
+      navigate({ name: 'sign-in' })
+    }
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+  }, [navigate])
+
   // Route guard: chưa đăng nhập thì về sign-in, đã đăng nhập thì rời trang auth.
   useEffect(() => {
-    if (checkingAuth) return
+    if (checkingAuth || authError) return
     if (!email && !PUBLIC_ROUTES.includes(route.name)) navigate({ name: 'sign-in' })
     if (email && PUBLIC_ROUTES.includes(route.name)) navigate({ name: 'dashboard' })
-  }, [checkingAuth, email, route.name, navigate])
+  }, [checkingAuth, authError, email, route.name, navigate])
 
   function signOut() {
     localStorage.removeItem(TOKEN_KEY)
     setEmail(null)
+    setAuthError('')
     navigate({ name: 'sign-in' })
   }
 
@@ -56,6 +85,24 @@ export default function App() {
     return (
       <main className="grid min-h-screen place-items-center bg-surface">
         <Loading label="Đang kiểm tra phiên đăng nhập…" />
+      </main>
+    )
+  }
+
+  if (authError && !email) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-surface px-5">
+        <div className="w-full max-w-[560px]">
+          <ErrorState
+            message={`${authError} Phiên đăng nhập của bạn vẫn được giữ — kiểm tra kết nối/backend rồi thử lại.`}
+            onRetry={checkAuth}
+          />
+          <p className="mt-4 text-center">
+            <button className="text-sm font-semibold text-on-surface-variant hover:text-primary" onClick={signOut}>
+              Đăng nhập lại bằng tài khoản khác
+            </button>
+          </p>
+        </div>
       </main>
     )
   }

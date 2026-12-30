@@ -13,6 +13,39 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+/** App lắng nghe event này để xóa state đăng nhập (tránh route guard đá ngược). */
+export const UNAUTHORIZED_EVENT = 'edupath:unauthorized'
+
+const PUBLIC_HASHES = ['#/sign-in', '#/sign-up', '#/forgot-password']
+
+/**
+ * Token hết hạn/không còn hợp lệ: xóa token và đưa về sign-in đúng một lần.
+ * Nếu đã ở trang public thì không đổi hash nữa (tránh vòng lặp redirect);
+ * App nhận event để setEmail(null) nên guard không đẩy ngược về dashboard.
+ */
+export function handleUnauthorized(): void {
+  localStorage.removeItem(TOKEN_KEY)
+  window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+  if (!PUBLIC_HASHES.includes(window.location.hash)) {
+    window.location.hash = '#/sign-in'
+  }
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      // 401 của chính login/register là "sai thông tin đăng nhập", không phải
+      // phiên hết hạn: để form auth tự hiển thị lỗi, không redirect.
+      const url = error.config?.url ?? ''
+      if (!url.includes('/auth/login') && !url.includes('/auth/register')) {
+        handleUnauthorized()
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
 const HTTP_ERROR_MESSAGES: Record<number, string> = {
   400: 'Yêu cầu không hợp lệ.',
   401: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
@@ -41,6 +74,8 @@ export function errorMessage(error: unknown, fallback = 'Đã xảy ra lỗi. Vu
     const known = HTTP_ERROR_MESSAGES[status]
     return known ? `${known} (HTTP ${status})` : `${fallback} (HTTP ${status})`
   }
+  // Lỗi plain Error do chính client ném (vd mất kết nối SSE) đã có message rõ ràng.
+  if (error instanceof Error && error.message) return error.message
   return fallback
 }
 
@@ -222,44 +257,168 @@ export async function uploadDocument(
   return response.data
 }
 
+/** GET /documents/{documentId} — khớp DocumentStatusResponse của backend (không có progress). */
+export interface DocumentStatus {
+  documentId: string
+  status: IngestionProgress['status']
+  fileName: string
+  fileType: string
+  errorMessage: string | null
+  createdAt: string
+}
+
+export async function getDocumentStatus(documentId: string, signal?: AbortSignal): Promise<DocumentStatus> {
+  return (await api.get<DocumentStatus>(`/documents/${documentId}`, { signal })).data
+}
+
+const MAX_STREAM_RECONNECTS = 5
+
+function isTerminal(status: IngestionProgress['status']): boolean {
+  return status === 'COMPLETED' || status === 'FAILED'
+}
+
+function abortError(): Error {
+  const error = new Error('Đã hủy theo dõi tiến độ.')
+  error.name = 'AbortError'
+  return error
+}
+
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(abortError())
+      return
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(abortError())
+    }
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
 /**
  * SSE qua fetch streaming để gửi JWT bằng header (EventSource không hỗ trợ
  * header tùy chỉnh; không đưa token vào URL theo api-specification).
+ *
+ * Chỉ resolve khi nhận event terminal (COMPLETED/FAILED). Nếu luồng đứt giữa
+ * chừng (proxy đóng, mạng chập, server restart) thì poll GET /documents/{id}
+ * để biết trạng thái thật, rồi reconnect SSE với backoff, tối đa
+ * MAX_STREAM_RECONNECTS lần — không để progress treo im lặng. Hết lượt mà tài
+ * liệu vẫn chưa terminal thì throw lỗi rõ ràng để UI hiện nút kiểm tra lại
+ * (không cần upload lại file). Abort (unmount) dừng ngay mọi vòng lặp.
  */
 export async function streamIngestion(
   streamUrl: string,
+  documentId: string,
   onProgress: (event: IngestionProgress) => void,
   signal: AbortSignal,
 ): Promise<void> {
-  const token = localStorage.getItem(TOKEN_KEY)
-  const response = await fetch(streamUrl, {
-    headers: { Accept: 'text/event-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    signal,
-  })
-  if (!response.ok || !response.body) {
-    throw new Error(`Không mở được luồng tiến độ (HTTP ${response.status}).`)
+  // Holder object: `last` chỉ được gán trong closure emit, để biến thường
+  // TypeScript sẽ narrow thành null/never ở các điểm kiểm tra bên dưới.
+  const state: { last: IngestionProgress | null } = { last: null }
+  const emit = (event: IngestionProgress) => {
+    state.last = event
+    onProgress(event)
   }
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buffer += decoder.decode(value, { stream: true })
-    let boundary = buffer.indexOf('\n\n')
-    while (boundary >= 0) {
-      const rawEvent = buffer.slice(0, boundary)
-      buffer = buffer.slice(boundary + 2)
-      const dataLine = rawEvent.split('\n').find((line) => line.startsWith('data:'))
-      if (dataLine) {
+  const reachedTerminal = () => state.last !== null && isTerminal(state.last.status)
+
+  // Poll trạng thái thật từ DB; trả true nếu đã terminal (đã emit event tổng hợp).
+  async function pollTerminal(): Promise<boolean> {
+    try {
+      const doc = await getDocumentStatus(documentId, signal)
+      if (!isTerminal(doc.status)) return false
+      emit({
+        documentId: doc.documentId,
+        status: doc.status,
+        progress: 100,
+        message:
+          doc.status === 'COMPLETED'
+            ? 'Document processing completed.'
+            : (doc.errorMessage ?? 'Xử lý tài liệu thất bại.'),
+      })
+      return true
+    } catch (e) {
+      if (signal.aborted) throw abortError()
+      // 401 đã được interceptor xử lý (xóa token + về sign-in); không reconnect nữa.
+      if (isUnauthorized(e)) throw new Error(HTTP_ERROR_MESSAGES[401])
+      return false
+    }
+  }
+
+  for (let attempt = 0; ; attempt++) {
+    if (signal.aborted) throw abortError()
+    try {
+      const token = localStorage.getItem(TOKEN_KEY)
+      const response = await fetch(streamUrl, {
+        headers: { Accept: 'text/event-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        signal,
+      })
+      if (response.status === 401) {
+        handleUnauthorized()
+        throw new Error(HTTP_ERROR_MESSAGES[401])
+      }
+      if (!response.ok || !response.body) {
+        throw new Error(`Không mở được luồng tiến độ (HTTP ${response.status}).`)
+      }
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      const handleRawEvent = (rawEvent: string) => {
+        const data = rawEvent
+          .split(/\r?\n/)
+          .filter((line) => line.startsWith('data:'))
+          .map((line) => line.slice(5).trim())
+          .join('\n')
+        if (!data) return
         try {
-          onProgress(JSON.parse(dataLine.slice(5).trim()) as IngestionProgress)
+          emit(JSON.parse(data) as IngestionProgress)
         } catch {
           // Bỏ qua event không phải JSON (heartbeat/comment).
         }
       }
-      boundary = buffer.indexOf('\n\n')
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        let boundary = /\r?\n\r?\n/.exec(buffer)
+        while (boundary) {
+          handleRawEvent(buffer.slice(0, boundary.index))
+          buffer = buffer.slice(boundary.index + boundary[0].length)
+          boundary = /\r?\n\r?\n/.exec(buffer)
+        }
+        if (reachedTerminal()) return
+      }
+      // Luồng đóng: flush event cuối nếu server đóng mà thiếu dòng trống kết thúc.
+      buffer += decoder.decode()
+      if (buffer.trim()) handleRawEvent(buffer)
+      if (reachedTerminal()) return
+      // Đứt giữa chừng: rơi xuống nhánh reconnect/poll bên dưới.
+    } catch (e) {
+      if (signal.aborted || (e as Error).name === 'AbortError') throw abortError()
+      if (e instanceof Error && e.message === HTTP_ERROR_MESSAGES[401]) throw e
+      // Lỗi mạng/HTTP khi mở hoặc đọc luồng: cũng reconnect/poll như đứt giữa chừng.
     }
+
+    if (await pollTerminal()) return
+    if (attempt >= MAX_STREAM_RECONNECTS) {
+      throw new Error(
+        'Mất kết nối theo dõi tiến độ và chưa xác nhận được trạng thái tài liệu. ' +
+          'Tài liệu có thể vẫn đang được xử lý trên máy chủ — bấm "Kiểm tra lại trạng thái" để theo dõi tiếp, không cần tải file lên lại.',
+      )
+    }
+    const waitMs = Math.min(1000 * 2 ** attempt, 10_000)
+    emit({
+      documentId,
+      status: state.last?.status ?? 'PROCESSING',
+      progress: state.last?.progress ?? 0,
+      message: `Mất kết nối tiến độ, đang kết nối lại (lần ${attempt + 1}/${MAX_STREAM_RECONNECTS})…`,
+    })
+    await sleep(waitMs, signal)
   }
 }
 
