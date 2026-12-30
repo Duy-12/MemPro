@@ -9,6 +9,7 @@ public record DocumentStatusResponse(
         String fileName,
         String fileType,
         String errorMessage,
+        String errorCode,
         Instant createdAt) {
 
     static DocumentStatusResponse from(DocumentEntity document) {
@@ -18,6 +19,7 @@ public record DocumentStatusResponse(
                 document.getFileName(),
                 document.getFileType(),
                 document.getErrorMessage(),
+                IngestionErrorClassifier.extractCode(document.getErrorMessage()),
                 document.getCreatedAt());
     }
 }

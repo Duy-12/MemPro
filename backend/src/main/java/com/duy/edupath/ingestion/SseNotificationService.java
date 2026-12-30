@@ -84,7 +84,8 @@ public class SseNotificationService {
             case "PROCESSING" -> "Document processing is in progress.";
             default -> "Document is queued for processing.";
         };
-        return new IngestionProgressEvent(document.getId(), document.getParseStatus(), progress, message);
+        return new IngestionProgressEvent(document.getId(), document.getParseStatus(), progress, message,
+                IngestionErrorClassifier.extractCode(document.getErrorMessage()));
     }
 
     private synchronized void removeEmitter(UUID documentId, SseEmitter emitter) {

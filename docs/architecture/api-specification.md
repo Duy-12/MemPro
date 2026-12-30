@@ -196,11 +196,12 @@ Response `200`:
   "fileName": "lecture-notes.pdf",
   "fileType": "pdf",
   "errorMessage": null,
+  "errorCode": null,
   "createdAt": "2025-03-08T10:15:30Z"
 }
 ```
 
-`status` là `PENDING`, `PROCESSING`, `COMPLETED` hoặc `FAILED`. Khi thất bại, `errorMessage` chứa thông báo an toàn để người dùng kiểm tra tài liệu/cấu hình và upload lại; không trả nội dung lỗi thô từ nhà cung cấp AI hoặc storage.
+`status` là `PENDING`, `PROCESSING`, `COMPLETED` hoặc `FAILED`. Khi thất bại, `errorMessage` chứa thông báo an toàn để người dùng kiểm tra tài liệu/cấu hình và upload lại; không trả nội dung lỗi thô từ nhà cung cấp AI hoặc storage. `errorMessage` được lưu kèm tiền tố mã lỗi dạng `[CODE] message` và `errorCode` là mã đó tách riêng (xem danh sách `INGESTION_*` ở mục Error responses) để frontend dịch thông báo theo ngôn ngữ hệ thống; tài liệu thất bại từ trước khi có mã lỗi có `errorCode: null`.
 
 ### `GET /documents/{documentId}/stream`
 
@@ -208,7 +209,7 @@ Yêu cầu Bearer JWT; chỉ chủ sở hữu course chứa tài liệu mới đ
 
 ```text
 event: progress
-data: {"documentId":"39a41b43-2eb2-4f78-9a08-7f01d9447740","status":"PROCESSING","progress":45,"message":"Generating the Skill Tree."}
+data: {"documentId":"39a41b43-2eb2-4f78-9a08-7f01d9447740","status":"PROCESSING","progress":45,"message":"Generating the Skill Tree.","errorCode":null}
 ```
 
 Event chưa kết thúc có tên `progress`; event kết thúc có tên `completed` hoặc `failed`, tiến độ `100`, sau đó stream đóng. Subscriber mới nhận trạng thái gần nhất trong worker hoặc trạng thái persisted nếu xử lý đã kết thúc/chưa phát sự kiện. SSE giữ kết nối tối đa 30 phút. Do `EventSource` trình duyệt không hỗ trợ header tùy chỉnh, client cần dùng fetch streaming hoặc cơ chế tương đương để gửi JWT; không đưa access token vào URL.
@@ -260,16 +261,44 @@ Response gồm `attemptId`, `questionId`, `isPassed`, `heartsRemaining`, `xpEarn
 
 ## Error responses
 
-Các lỗi nghiệp vụ được trả theo `ProblemDetail` của Spring:
+Các lỗi API được trả theo `ProblemDetail` của Spring, kèm field `code` ổn định (machine-readable) để frontend dịch thông báo theo ngôn ngữ hệ thống thay vì khớp chuỗi `detail`. `detail` vẫn là thông báo đọc được như trước; `code` chỉ là field thêm vào, không thay đổi contract cũ:
 
 ```json
 {
   "type": "about:blank",
   "title": "Conflict",
   "status": 409,
-  "detail": "An account with this email already exists."
+  "detail": "An account with this email already exists.",
+  "code": "EMAIL_ALREADY_EXISTS"
 }
 ```
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_ERROR` | Dữ liệu không hợp lệ (validation, body không đọc được, lỗi nghiệp vụ 400 khác) |
+| 401 | `INVALID_CREDENTIALS` | Đăng nhập sai email/mật khẩu |
+| 401 | `UNAUTHORIZED` | Thiếu/hết hạn JWT khi gọi endpoint bảo vệ |
+| 403 | `FORBIDDEN` | Đã xác thực nhưng không có quyền |
+| 404 | `NOT_FOUND` | Tài nguyên không tồn tại hoặc không thuộc về user |
+| 409 | `EMAIL_ALREADY_EXISTS` | Đăng ký với email đã có tài khoản |
+| 409 | `CONFLICT` | Xung đột trạng thái khác |
+| 413 | `PAYLOAD_TOO_LARGE` | File upload vượt giới hạn kích thước |
+| 503 | `SERVICE_UNAVAILABLE` | Hàng đợi xử lý tài liệu đầy |
+| 500 | `INTERNAL_ERROR` | Lỗi hệ thống không dự kiến (`detail` cố định, không lộ chi tiết nội bộ) |
+
+Mã lỗi xử lý tài liệu (ingestion) không đi qua response lỗi HTTP mà nằm trong `errorCode` của `GET /documents/{documentId}` và event SSE `failed`, đồng thời là tiền tố `[CODE]` của `errorMessage`/`message`:
+
+| `errorCode` | Nguyên nhân |
+| --- | --- |
+| `INGESTION_CONTENT_FILTER` | AI bị bộ lọc nội dung chặn (vd RECITATION) |
+| `INGESTION_RATE_LIMIT` | AI bị giới hạn tần suất/quota (429) |
+| `INGESTION_AUTH` | API key AI không hợp lệ/không có quyền (401/403) |
+| `INGESTION_MODEL_NOT_FOUND` | Model AI cấu hình không tồn tại/không khả dụng |
+| `INGESTION_CONNECTION` | Không kết nối được dịch vụ AI/Ollama |
+| `INGESTION_UNREADABLE_FILE` | Không đọc được nội dung tài liệu |
+| `INGESTION_TOO_LARGE` | Tài liệu vượt giới hạn xử lý (số trang/độ dài) |
+| `INGESTION_QUEUE_FULL` | Hàng đợi xử lý đầy khi upload |
+| `INGESTION_UNKNOWN` | Lỗi khác chưa phân loại được |
 
 Validation lỗi trả `400`; thông tin đăng nhập sai trả `401`; email trùng trả `409`. Request không có JWT hợp lệ tới endpoint bảo vệ trả `401`.
 
