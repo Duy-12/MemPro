@@ -200,6 +200,23 @@ class LearningServiceTest {
     }
 
     @Test
+    void startSessionStripsLeakedAnswerKeysFromOptionsJson() {
+        mcq.setOptionsJson(Map.of(
+                "choices", List.of("3", "4", "5", "6"),
+                "correctAnswer", "4"));
+        cloze.setOptionsJson(Map.of("correctAnswer", "Paris"));
+
+        var response = service.startSession(EMAIL, node.getId());
+
+        // Questions are ordered by difficulty: MCQ (1), CLOZE (2), FEYNMAN (3).
+        assertThat(response.questions().get(0).optionsJson())
+                .containsOnlyKeys("choices")
+                .containsEntry("choices", List.of("3", "4", "5", "6"));
+        assertThat(response.questions().get(1).optionsJson()).isNull();
+        assertThat(response.questions().get(2).optionsJson()).isNull();
+    }
+
+    @Test
     void startSessionRejectsNodeOwnedByAnotherUser() {
         course.setOwnerId(UUID.randomUUID());
 

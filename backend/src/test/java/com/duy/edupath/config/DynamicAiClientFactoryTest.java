@@ -115,6 +115,35 @@ class DynamicAiClientFactoryTest {
     }
 
     @Test
+    void rejectsCustomIngestionBaseUrlWithoutUserKeyInsteadOfUsingServerKey() {
+        // The factory holds a server key; a user-supplied base URL without a
+        // user key must fail fast rather than send the server key to it.
+        User user = new User("student@example.com", "hash", "Student");
+        user.setIngestionAiProvider("OPENAI_COMPATIBLE");
+        user.setIngestionAiBaseUrl("https://93.184.216.34/v1");
+        user.setIngestionAiModel("custom-model");
+
+        assertThatThrownBy(() -> factory.getIngestionClient(user))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("own ingestion API key");
+        assertThatThrownBy(() -> factory.getVisionClient(user))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("own ingestion API key");
+    }
+
+    @Test
+    void rejectsStudyCloudWithoutUserKeyEvenWhenServerKeyExists() {
+        User user = new User("student@example.com", "hash", "Student");
+        user.setPreferredAiProvider("OPENAI_COMPATIBLE");
+        user.setCloudBaseUrl("https://93.184.216.34/v1");
+        user.setCloudModel("model-x");
+
+        assertThatThrownBy(() -> factory.getStudyClient(user))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("incomplete");
+    }
+
+    @Test
     void fallsBackToLegacyCloudSettingsWhenNoServerIngestionKeyExists() {
         DynamicAiClientFactory noServerKeyFactory = createFactory("", false);
         User user = new User("student@example.com", "hash", "Student");

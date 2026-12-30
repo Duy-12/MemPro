@@ -87,6 +87,45 @@ class SkillTreeAiGeneratorTest {
                 .hasMessageContaining("distinct");
     }
 
+    @Test
+    void rejectsMcqWhoseCorrectAnswerIsNotOneOfTheChoices() throws Exception {
+        var invalidQuestions = new java.util.ArrayList<>(questions());
+        invalidQuestions.set(1, new SkillTreeAiGenerator.GeneratedQuestion("MCQ", 2, "Capital of France?",
+                Map.of("choices", List.of("Paris", "London", "Rome", "Berlin")), "Madrid", "Explanation"));
+        var lessons = java.util.stream.IntStream.range(0, 3)
+                .mapToObj(index -> new SkillTreeAiGenerator.GeneratedLesson("Lesson " + index, "Summary", invalidQuestions))
+                .toList();
+        var generator = generatorReturning(new SkillTreeAiGenerator.GeneratedUnit("Unit", null, lessons, List.of()));
+        assertThatThrownBy(() -> generator.generate("Source", student(), IngestionMode.APPEND_NEW_UNITS,
+                null, List.of(), ignored -> { })).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("correctAnswer must match one of the four choices");
+    }
+
+    @Test
+    void normalizesMcqCorrectAnswerToExactChoiceAndStripsExtraOptionsKeys() throws Exception {
+        var draftQuestions = new java.util.ArrayList<>(questions());
+        draftQuestions.set(0, new SkillTreeAiGenerator.GeneratedQuestion("FLASHCARD", 1, "Prompt",
+                Map.of("correctAnswer", "Answer"), "Answer", "Explanation"));
+        draftQuestions.set(1, new SkillTreeAiGenerator.GeneratedQuestion("MCQ", 2, "Capital of France?",
+                Map.of("choices", List.of("Paris", "London", "Rome", "Berlin"),
+                        "correctAnswer", "Paris", "hint", "It is in France"),
+                "  paris ", "Explanation"));
+        var lessons = java.util.stream.IntStream.range(0, 3)
+                .mapToObj(index -> new SkillTreeAiGenerator.GeneratedLesson("Lesson " + index, "Summary", draftQuestions))
+                .toList();
+        var draft = new SkillTreeAiGenerator.GeneratedUnit("Unit", "Description", lessons, List.of());
+
+        var result = generatorReturning(draft).generate("Source", student(), IngestionMode.APPEND_NEW_UNITS,
+                null, List.of(), ignored -> { });
+
+        var normalized = result.get(0).lessons().get(0).questions();
+        assertThat(normalized.get(1).correctAnswer()).isEqualTo("Paris");
+        assertThat(normalized.get(1).optionsJson())
+                .containsOnlyKeys("choices")
+                .containsEntry("choices", List.of("Paris", "London", "Rome", "Berlin"));
+        assertThat(normalized.get(0).optionsJson()).isNull();
+    }
+
     private SkillTreeAiGenerator generatorReturning(SkillTreeAiGenerator.GeneratedUnit draft) throws Exception {
         DynamicAiClientFactory factory = mock(DynamicAiClientFactory.class);
         ChatModel model = mock(ChatModel.class);

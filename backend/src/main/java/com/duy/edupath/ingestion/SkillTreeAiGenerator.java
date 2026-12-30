@@ -3,6 +3,7 @@ package com.duy.edupath.ingestion;
 import com.duy.edupath.auth.User;
 import com.duy.edupath.config.DynamicAiClientFactory;
 import com.duy.edupath.course.LessonNode;
+import com.duy.edupath.learning.QuestionOptions;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -56,7 +57,7 @@ public class SkillTreeAiGenerator {
             int minimumNewNodes = mode == IngestionMode.APPEND_NEW_UNITS
                     ? 3
                     : Math.max(0, 3 - plannedNodeCount);
-            GeneratedUnit draft = generateChunk(
+            GeneratedUnit draft = normalizeDraft(generateChunk(
                     chunks.get(index),
                     mode,
                     targetUnitId,
@@ -64,7 +65,7 @@ public class SkillTreeAiGenerator {
                     plannedTargetTitles,
                     minimumNewNodes,
                     remainingCapacity,
-                    user);
+                    user));
             validateDraft(
                     draft,
                     mode,
@@ -147,7 +148,10 @@ public class SkillTreeAiGenerator {
                 Every generated question must have a non-empty prompt, answer and explanation.
                 Cover all question types FLASHCARD, MCQ, CLOZE, FEYNMAN_SHORT and all
                 difficulty levels 1 (recall), 2 (deep understanding), 3 (application).
-                For each MCQ, optionsJson must contain exactly four choices in a "choices" array.
+                For each MCQ, optionsJson must contain exactly four choices in a "choices" array
+                and nothing else (never put correctAnswer or any other key inside optionsJson).
+                For each MCQ, correctAnswer must be copied exactly, character for character,
+                from one of the four choices. For non-MCQ questions, optionsJson must be null.
                 Use Markdown and preserve mathematical notation as $...$ or $$...$$.
                 """;
         String userPrompt = buildUserPrompt(
@@ -214,6 +218,69 @@ public class SkillTreeAiGenerator {
                 .append(sourceChunk)
                 .append("\n--- SOURCE END ---");
         return prompt.toString();
+    }
+
+    /**
+     * Normalizes MCQ answers to the exact choice string they refer to and
+     * strips any extra {@code optionsJson} keys the model may have emitted.
+     * An MCQ whose correctAnswer matches no choice can never be passed, so
+     * the whole draft is rejected instead of persisting a broken question.
+     */
+    private GeneratedUnit normalizeDraft(GeneratedUnit draft) {
+        List<GeneratedLesson> lessons = draft.lessons() == null ? List.of() : draft.lessons().stream()
+                .map(lesson -> lesson == null ? null : new GeneratedLesson(
+                        lesson.title(),
+                        lesson.summaryMarkdown(),
+                        normalizeQuestions(lesson.questions())))
+                .toList();
+        List<GeneratedQuestionSet> additions = draft.questionAdditions() == null
+                ? List.of()
+                : draft.questionAdditions().stream()
+                        .map(addition -> addition == null ? null : new GeneratedQuestionSet(
+                                addition.targetNodeId(),
+                                addition.targetNodeTitle(),
+                                normalizeQuestions(addition.questions())))
+                        .toList();
+        return new GeneratedUnit(draft.title(), draft.description(), lessons, additions);
+    }
+
+    private List<GeneratedQuestion> normalizeQuestions(List<GeneratedQuestion> questions) {
+        if (questions == null) {
+            return null;
+        }
+        return questions.stream().map(this::normalizeQuestion).toList();
+    }
+
+    private GeneratedQuestion normalizeQuestion(GeneratedQuestion question) {
+        if (question == null) {
+            return null;
+        }
+        java.util.Map<String, Object> optionsJson =
+                QuestionOptions.sanitize(question.questionType(), question.optionsJson());
+        String correctAnswer = question.correctAnswer();
+        if ("MCQ".equals(question.questionType())) {
+            List<?> choices = optionsJson == null ? List.of() : (List<?>) optionsJson.get("choices");
+            String normalizedAnswer = normalizeAnswer(correctAnswer);
+            correctAnswer = choices.stream()
+                    .map(choice -> (String) choice)
+                    .filter(choice -> normalizeAnswer(choice).equals(normalizedAnswer))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "MCQ correctAnswer must match one of the four choices exactly."));
+        }
+        return new GeneratedQuestion(
+                question.questionType(),
+                question.difficultyLevel(),
+                question.promptMarkdown(),
+                optionsJson,
+                correctAnswer,
+                question.explanationMarkdown());
+    }
+
+    private static String normalizeAnswer(String text) {
+        return text == null
+                ? ""
+                : text.trim().replaceAll("\\s+", " ").toLowerCase(java.util.Locale.ROOT);
     }
 
     private void validateDraft(
@@ -304,8 +371,15 @@ public class SkillTreeAiGenerator {
                     throw new IllegalArgumentException("Each MCQ must contain exactly four choices.");
                 }
                 if (choiceList.stream().anyMatch(choice -> !(choice instanceof String text) || text.isBlank())
-                        || choiceList.stream().map(choice -> ((String) choice).strip()).distinct().count() != 4) {
+                        || choiceList.stream().map(choice -> normalizeAnswer((String) choice)).distinct().count() != 4) {
                     throw new IllegalArgumentException("MCQ choices must be four distinct non-empty strings.");
+                }
+                boolean answerIsAChoice = choiceList.stream()
+                        .map(choice -> normalizeAnswer((String) choice))
+                        .anyMatch(choice -> choice.equals(normalizeAnswer(question.correctAnswer())));
+                if (!answerIsAChoice) {
+                    throw new IllegalArgumentException(
+                            "MCQ correctAnswer must match one of the four choices exactly.");
                 }
             }
             questionTypes.add(question.questionType());

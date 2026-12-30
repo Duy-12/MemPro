@@ -73,13 +73,27 @@ public class AiSettingsService {
                 ? user.getIngestionVisionModel()
                 : trimToNull(request.ingestionVisionModel());
         String ingestionApiKey = trimToNull(request.ingestionAiApiKey());
+        boolean hasIngestionApiKey = !Boolean.TRUE.equals(request.clearIngestionAiApiKey())
+                && (ingestionApiKey != null || user.getIngestionAiApiKey() != null);
+        if (ingestionBaseUrl != null) {
+            validateCloudBaseUrl(ingestionBaseUrl, "Ingestion AI base URL");
+        }
+        if (ingestionProvider == AiProvider.OPENAI_COMPATIBLE
+                && ingestionBaseUrl != null
+                && !hasIngestionApiKey) {
+            // A custom ingestion endpoint must use the user's own key; the
+            // server key is only used with the server default endpoint
+            // (leave the base URL empty to use it).
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "An ingestion API key must be configured when a custom ingestion base URL is set. "
+                            + "Set your own ingestion API key, clear the ingestion base URL to use the "
+                            + "server default endpoint, or switch the ingestion provider to OLLAMA.");
+        }
         if (Boolean.TRUE.equals(request.clearIngestionAiApiKey())) {
             user.setIngestionAiApiKey(null);
         } else if (ingestionApiKey != null) {
             user.setIngestionAiApiKey(encryptionService.encrypt(ingestionApiKey));
-        }
-        if (ingestionBaseUrl != null) {
-            validateCloudBaseUrl(ingestionBaseUrl, "Ingestion AI base URL");
         }
 
         user.setPreferredAiProvider(request.preferredAiProvider().name());
