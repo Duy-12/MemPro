@@ -1,8 +1,8 @@
-# Thực tiễn doanh nghiệp qua dự án MemPro (EduPath AI)
+# Thực tiễn doanh nghiệp qua dự án EduPath AI
 
 > Tài liệu học tập dành cho chủ dự án: vừa làm đồ án vừa học cách các đội phát triển phần mềm
 > trong doanh nghiệp vận hành. Mỗi mục gồm 4 phần: **Khái niệm** — **Vì sao doanh nghiệp làm vậy**
-> — **Ví dụ thật trong MemPro** (file/commit/lỗi đã gặp) — **Bài tập tự làm** (15–45 phút).
+> — **Ví dụ thật trong EduPath AI** (file/commit/lỗi đã gặp) — **Bài tập tự làm** (15–45 phút).
 >
 > Cách dùng: đọc một mục, làm bài tập của mục đó trên chính repo này, rồi mới sang mục tiếp theo.
 > Đừng chỉ đọc — kỹ năng chỉ thành của mình khi tự tay gõ lệnh và nhìn thấy kết quả.
@@ -21,7 +21,7 @@ và không có điểm kiểm tra trước khi code vào bản chính. Branch + 
 diff rõ ràng, thảo luận gắn với từng dòng code, CI chạy test tự động, và merge là một quyết định
 có ý thức của người duyệt — không phải tai nạn.
 
-**Ví dụ trong MemPro.**
+**Ví dụ trong EduPath AI.**
 - `fix/backend-hardening` (commit `5ba4bcf`): vá CORS/JWT/MinIO trên branch riêng, chủ dự án
   kiểm tra rồi tự merge.
 - `feat/goi3-learning-engine` (`6fd6c3d`) và `feat/frontend-stitch` (`e582e22`): hai gói lớn
@@ -39,7 +39,7 @@ có ý thức của người duyệt — không phải tai nạn.
 ## 2. Code review & cơ chế phê duyệt (approval gate)
 
 **Khái niệm.** Người viết code không tự duyệt code của mình. Một người khác đọc diff, đặt câu hỏi,
-yêu cầu sửa; chỉ khi được approve mới merge. Trong MemPro còn có quy tắc riêng: chỉ ghi
+yêu cầu sửa; chỉ khi được approve mới merge. Trong EduPath AI còn có quy tắc riêng: chỉ ghi
 `[APPROVED]` vào `PROGRESS_LOG.md` sau khi chủ dự án xác nhận đã kiểm tra chạy OK (xem `AGENT.md`).
 
 **Vì sao doanh nghiệp làm vậy.** Người viết thường mù với lỗi của chính mình (confirmation bias).
@@ -47,7 +47,7 @@ Reviewer thứ hai bắt được lỗi logic, lỗ hổng bảo mật, và đ�
 kiến thức không bị khóa trong đầu một người (bus factor). Cổng phê duyệt cũng tạo trách nhiệm:
 ai duyệt là người chịu trách nhiệm cùng.
 
-**Ví dụ trong MemPro.** Rule hoàn thành phiên học ban đầu chỉ cần đúng 1 câu là qua node —
+**Ví dụ trong EduPath AI.** Rule hoàn thành phiên học ban đầu chỉ cần đúng 1 câu là qua node —
 lỗi logic này chỉ lộ ra khi audit/review lại `LearningService.completeSession` ở Gói 3 và được
 siết thành "pass toàn bộ câu hỏi". Nếu không có bước review, người học có thể "farm" XP và mở
 khóa node mà không học gì.
@@ -69,7 +69,7 @@ trong biến môi trường (`.env` ở local, secret manager ở production). R
 lộ ra có thể bị quét tự động trong vài phút (bot quét GitHub liên tục) và dùng để đốt quota/tiền
 của chủ key. Xoay vòng (rotate) secret là phản xạ bắt buộc, không phải tùy chọn.
 
-**Ví dụ trong MemPro.** Trong quá trình chạy thử, ảnh chụp màn hình và file env gửi qua chat đã
+**Ví dụ trong EduPath AI.** Trong quá trình chạy thử, ảnh chụp màn hình và file env gửi qua chat đã
 làm lộ Gemini API key thật hai lần. Bài học rút ra: che secret khi chụp màn hình, không gửi
 `.env` qua kênh chat, và rotate key ngay khi nghi lộ. Cấu hình mẫu nằm ở `.env.example`
 (`CLOUD_AI_API_KEY`, `JWT_SECRET`, `APP_ENCRYPTION_SECRET`...), giá trị thật chỉ ở `.env` local
@@ -95,7 +95,7 @@ giới hạn tốc độ/dung lượng để bảo vệ backend khỏi request q
 trước, cấu hình của nó phải **nhất quán** với backend và giao diện; lệch một chỗ là lỗi khó hiểu
 cho người dùng.
 
-**Ví dụ trong MemPro.** Lỗi E2E đầu tiên: upload PDF 1.1 MB báo "Tải tài liệu lên thất bại."
+**Ví dụ trong EduPath AI.** Lỗi E2E đầu tiên: upload PDF 1.1 MB báo "Tải tài liệu lên thất bại."
 Nguyên nhân: `frontend/nginx.conf` thiếu `client_max_body_size` nên nginx dùng mặc định 1 MB,
 trả 413 trước khi tới backend (backend cho phép multipart 25/26 MB trong `application.yml`,
 UI ghi tối đa 25 MB). Fix ở commit `f306d95`: `client_max_body_size 26m` khớp backend, đồng
@@ -119,7 +119,7 @@ chịu được tải đột biến (hàng đợi), và người dùng thấy ti
 Đánh đổi: phải quản lý vòng đời kết nối (timeout, client ngắt kết nối, dọn dẹp emitter),
 trạng thái công việc phải lưu bền (DB) chứ không chỉ trong bộ nhớ.
 
-**Ví dụ trong MemPro.** `DocumentIngestionService.processAsync` xử lý nền và publish tiến độ
+**Ví dụ trong EduPath AI.** `DocumentIngestionService.processAsync` xử lý nền và publish tiến độ
 qua SSE (`GET /documents/{documentId}/stream`); frontend đọc stream bằng fetch kèm JWT trong
 header (không đưa token vào URL). Lỗi proxy buffering ở mục 4 cũng liên quan: nginx đệm response
 sẽ làm tiến độ SSE bị dồn cục thay vì chảy realtime.
@@ -140,7 +140,7 @@ retry — server phải chịu được điều đó mà không nhân đôi dữ
 server hay chưa khi bị timeout, nên cách duy nhất an toàn là retry — và retry chỉ an toàn khi
 thao tác idempotent. Đây là nền tảng của thanh toán, đặt hàng, và mọi API ghi dữ liệu.
 
-**Ví dụ trong MemPro.**
+**Ví dụ trong EduPath AI.**
 - `completeSession` gọi lần hai trên cùng phiên không cộng XP trùng (idempotent complete).
 - Mở lại phiên học khi đang có phiên `ACTIVE` trả về phiên cũ thay vì tạo mới — chống
   "reset 5 tim" bằng cách mở lại phiên.
@@ -163,7 +163,7 @@ bỏ qua phần lỗi, và thông báo rõ phần nào bị ảnh hưởng.
 (API của bên thứ ba, mạng, quota). Thiết kế "một lỗi giết tất cả" biến sự cố nhỏ thành
 sự cố toàn hệ thống. Fallback giữ cho người dùng vẫn hoàn thành được phần lớn công việc.
 
-**Ví dụ trong MemPro.** Lỗi E2E thứ hai: Gemini Vision trả
+**Ví dụ trong EduPath AI.** Lỗi E2E thứ hai: Gemini Vision trả
 `finish_reason = "content_filter: RECITATION"` khi bộ lọc chống sao chép chặn OCR trang sách;
 enum của Spring AI không nhận giá trị này nên crash và giết cả tài liệu. Fix ở commit `012c090`
 theo nhiều lớp: (1) deserialize lenient — giá trị lạ map về enum gần nhất/null thay vì crash;
@@ -187,7 +187,7 @@ và không nuốt lỗi im lặng.
 biết chuyện gì đã xảy ra. Thông báo chung chung kiểu "Đã xảy ra lỗi" khiến cả người dùng lẫn
 đội hỗ trợ đều mù. Phân loại lỗi tốt rút ngắn thời gian xử lý sự cố từ hàng giờ xuống vài phút.
 
-**Ví dụ trong MemPro.** Trước fix RECITATION, ingestion fail chỉ hiện "Document processing
+**Ví dụ trong EduPath AI.** Trước fix RECITATION, ingestion fail chỉ hiện "Document processing
 failed. Check the document and AI settings" — phải đọc log backend mới biết nguyên nhân thật.
 Sau fix, `IngestionErrorClassifier` phân loại nguyên nhân (content filter, rate limit 429,
 auth 401/403, model not found, kết nối) thành thông điệp tiếng Việt cụ thể. Tương tự,
@@ -211,7 +211,7 @@ hợp (cấu hình proxy, contract API, migration). E2E bắt được những l
 nhiễu. Kim tự tháp cân bằng chi phí/độ tin cậy; smoke test là cổng chặn tối thiểu trước khi
 phát hành.
 
-**Ví dụ trong MemPro.** Cả hai lỗi E2E đầu tiên (nginx 413, RECITATION) đều không bị unit
+**Ví dụ trong EduPath AI.** Cả hai lỗi E2E đầu tiên (nginx 413, RECITATION) đều không bị unit
 test nào bắt — chúng chỉ lộ khi chạy toàn cục bằng Docker Compose với file thật. Đó là lý do
 quy trình hiện tại là: smoke test luồng chính và fix lỗi chặn trước, hoàn thiện tính năng sau,
 rồi mới đầu tư integration/E2E tự động một lượt.
@@ -232,7 +232,7 @@ schema trên production, không sửa file migration đã chạy.
 giống hệt nhau và biết chính xác đã áp dụng tới đâu. Migration có phiên bản biến thay đổi DB
 thành code: review được, kiểm thử được, và triển khai lặp lại được.
 
-**Ví dụ trong MemPro.** `V1__init_schema.sql` khởi tạo schema; `V2__split_ai_model_configs.sql`
+**Ví dụ trong EduPath AI.** `V1__init_schema.sql` khởi tạo schema; `V2__split_ai_model_configs.sql`
 tách cấu hình AI khi chuyển sang Hybrid Routing. Quy tắc dự án trong `AGENT.md`: đổi schema
 bắt buộc tạo migration mới và cập nhật `docs/database/migration-history.md` + `erd.mmd`.
 
@@ -253,10 +253,10 @@ tính streak) và phác thảo nội dung `V3` — chưa cần chạy.
   URL do người dùng cung cấp — phải validate URL trước khi gọi.
 
 **Vì sao doanh nghiệp làm vậy.** Đây là ba lỗ hổng kinh điển bị khai thác tự động trên
-internet. Đặc biệt SSRF nguy hiểm khi tính năng cho phép user tự nhập endpoint AI như MemPro:
+internet. Đặc biệt SSRF nguy hiểm khi tính năng cho phép user tự nhập endpoint AI như EduPath AI:
 không chặn thì server thành "tay sai" gọi vào mạng nội bộ.
 
-**Ví dụ trong MemPro.** `CloudUrlValidator` chặn hostname nội bộ, loopback, private IP,
+**Ví dụ trong EduPath AI.** `CloudUrlValidator` chặn hostname nội bộ, loopback, private IP,
 link-local/metadata, userinfo/query/fragment trong cloud base URL. JWT filter kiểm tra user
 còn tồn tại (`existsByEmail`) trước khi set authentication. CORS đọc từ biến môi trường
 `APP_CORS_ALLOWED_ORIGINS` thay vì hard-code `http://localhost:5173` (branch hardening
@@ -278,7 +278,7 @@ Một lệnh `docker compose up --build` dựng cả hệ thống giống hệt 
 Container đóng gói môi trường chạy cùng code, loại bỏ khác biệt phiên bản Java/Node/DB giữa
 các máy. Compose là bước đầu trước khi lên Kubernetes ở quy mô lớn hơn.
 
-**Ví dụ trong MemPro.** Bốn service: `postgres` (5432), `minio` (9000, image `pgsty/minio`
+**Ví dụ trong EduPath AI.** Bốn service: `postgres` (5432), `minio` (9000, image `pgsty/minio`
 vì registry gốc khóa anonymous pull), `backend` (8080), `frontend` (5173→80). Ollama chạy
 trên máy host, backend gọi qua `host.docker.internal:11434` — ví dụ điển hình của việc
 container giao tiếp với host.
@@ -299,10 +299,10 @@ biên dịch riêng.
 
 **Vì sao doanh nghiệp làm vậy.** Hai đội (hoặc hai thời điểm) phát triển song song dựa trên
 hợp đồng này. Doanh nghiệp dùng OpenAPI/Swagger, codegen type từ schema, và contract test để
-bắt lệch sớm. Tài liệu `docs/architecture/api-specification.md` của MemPro đóng vai trò hợp
+bắt lệch sớm. Tài liệu `docs/architecture/api-specification.md` của EduPath AI đóng vai trò hợp
 đồng viết tay đó.
 
-**Ví dụ trong MemPro.** Frontend nối API thật theo DTO backend: `aiFeedbackCorrect`/
+**Ví dụ trong EduPath AI.** Frontend nối API thật theo DTO backend: `aiFeedbackCorrect`/
 `aiFeedbackMissing` cho Feynman, `isCracked`/`nextReviewAt` cho review queue,
 `crackedNodeCount` ở danh sách course. Mỗi lần backend đổi DTO mà frontend không cập nhật
 là một lỗi tiềm ẩn chỉ lộ khi chạy thật.
@@ -330,7 +330,7 @@ cố định một ngôn ngữ: API trả **mã lỗi ổn định** (`code: "IN
 message mặc định, frontend tự dịch theo ngôn ngữ người dùng đang chọn. Mã lỗi là một phần
 của API contract (mục 13): đổi message thì thoải mái, đổi code là breaking change.
 
-**Ví dụ trong MemPro.** Trước i18n, giao diện trộn Anh/Việt trong cùng màn hình (tiêu đề
+**Ví dụ trong EduPath AI.** Trước i18n, giao diện trộn Anh/Việt trong cùng màn hình (tiêu đề
 "Learning path", nút "Ôn ngay") vì mỗi màn hình Stitch một kiểu. Nay dùng `react-i18next`:
 file `frontend/src/i18n/locales/vi.json` + `en.json`, nút chuyển VI/EN trên topbar và màn
 hình đăng nhập, lựa chọn lưu `localStorage`, mặc định theo ngôn ngữ trình duyệt. Lỗi API
@@ -354,6 +354,6 @@ upload tài liệu ngôn ngữ đó.
 3. **Dài hạn:** OpenAPI codegen cho contract FE–BE, structured logging + correlation ID,
    healthcheck/readiness cho từng service, và triển khai thử lên một VPS với HTTPS.
 
-> Nguyên tắc xuyên suốt: mỗi khái niệm ở trên đều xuất hiện trong MemPro vì một lỗi thật
+> Nguyên tắc xuyên suốt: mỗi khái niệm ở trên đều xuất hiện trong EduPath AI vì một lỗi thật
 > hoặc một nhu cầu thật — không phải lý thuyết suông. Học bằng cách lần theo dấu vết của
 > chính dự án mình là cách nhớ lâu nhất.

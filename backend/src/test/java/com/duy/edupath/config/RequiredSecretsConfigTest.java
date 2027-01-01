@@ -14,7 +14,7 @@ class RequiredSecretsConfigTest {
 
     @Test
     void applicationYmlHasNoDefaultSecrets() throws Exception {
-        String yml = Files.readString(Path.of("src/main/resources/application.yml"));
+        String yml = readNormalized("src/main/resources/application.yml");
 
         assertThat(yml).contains("secret: ${APP_JWT_SECRET}");
         assertThat(yml).contains("secret: ${APP_ENCRYPTION_SECRET}");
@@ -29,7 +29,7 @@ class RequiredSecretsConfigTest {
 
     @Test
     void dockerComposeRequiresSecretsAndBindsDataPortsToLocalhost() throws Exception {
-        String compose = Files.readString(Path.of("../docker-compose.yml"));
+        String compose = readNormalized("../docker-compose.yml");
 
         assertThat(compose).contains("${POSTGRES_PASSWORD:?");
         assertThat(compose).contains("${MINIO_ROOT_PASSWORD:?");
@@ -38,7 +38,7 @@ class RequiredSecretsConfigTest {
         assertThat(compose).doesNotContain("${POSTGRES_PASSWORD:-");
         assertThat(compose).doesNotContain("${MINIO_ROOT_PASSWORD:-");
         assertThat(compose).doesNotContain("local-development");
-        assertThat(compose).contains("127.0.0.1:5432:5432");
+        assertThat(compose).contains("127.0.0.1:5433:5432");
         assertThat(compose).contains("127.0.0.1:9000:9000");
         assertThat(compose).contains("127.0.0.1:9001:9001");
         assertThat(compose).contains("host.docker.internal:host-gateway");
@@ -46,12 +46,16 @@ class RequiredSecretsConfigTest {
 
     @Test
     void envExampleLeavesRequiredSecretsEmpty() throws Exception {
-        String envExample = Files.readString(Path.of("../.env.example"));
+        String envExample = readNormalized("../.env.example");
 
         assertThat(envExample).contains("POSTGRES_PASSWORD=\n");
         assertThat(envExample).contains("JWT_SECRET=\n");
         assertThat(envExample).contains("APP_ENCRYPTION_SECRET=\n");
         assertThat(envExample).contains("MINIO_ROOT_PASSWORD=\n");
         assertThat(envExample).doesNotContain("local-development");
+    }
+
+    private String readNormalized(String path) throws Exception {
+        return Files.readString(Path.of(path)).replace("\r\n", "\n");
     }
 }

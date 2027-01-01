@@ -74,6 +74,48 @@ class SkillTreeAiGeneratorTest {
     }
 
     @Test
+    void retriesMergeWhenModelExceedsRemainingNodeCapacity() throws Exception {
+        List<LessonNode> existingNodes = java.util.stream.IntStream.range(0, 3).mapToObj(index -> {
+            LessonNode node = new LessonNode();
+            node.setId(UUID.randomUUID());
+            node.setTitle("Existing lesson " + index);
+            return node;
+        }).toList();
+        var oversizedDraft = new SkillTreeAiGenerator.GeneratedUnit(
+                "Unit",
+                null,
+                java.util.stream.IntStream.range(0, 3)
+                        .mapToObj(index -> new SkillTreeAiGenerator.GeneratedLesson(
+                                "Generated lesson " + index, "Summary", questions()))
+                        .toList(),
+                List.of());
+        var validDraft = new SkillTreeAiGenerator.GeneratedUnit(
+                "Unit",
+                null,
+                java.util.stream.IntStream.range(0, 2)
+                        .mapToObj(index -> new SkillTreeAiGenerator.GeneratedLesson(
+                                "New lesson " + index, "Summary", questions()))
+                        .toList(),
+                List.of());
+        DynamicAiClientFactory factory = mock(DynamicAiClientFactory.class);
+        ChatModel model = mock(ChatModel.class);
+        when(factory.getIngestionClient(any(User.class))).thenReturn(model);
+        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
+                .thenReturn(chatResponse(oversizedDraft), chatResponse(validDraft));
+
+        var generated = new SkillTreeAiGenerator(factory).generate(
+                "Source",
+                student(),
+                IngestionMode.MERGE_INTO_UNIT,
+                UUID.randomUUID(),
+                existingNodes,
+                ignored -> { });
+
+        assertThat(generated).containsExactly(validDraft);
+        verify(model, times(2)).call(any(org.springframework.ai.chat.prompt.Prompt.class));
+    }
+
+    @Test
     void rejectsDuplicateMcqChoicesFromModel() throws Exception {
         var invalidQuestions = new java.util.ArrayList<>(questions());
         invalidQuestions.set(1, new SkillTreeAiGenerator.GeneratedQuestion("MCQ", 2, "Prompt",
@@ -130,10 +172,13 @@ class SkillTreeAiGeneratorTest {
         DynamicAiClientFactory factory = mock(DynamicAiClientFactory.class);
         ChatModel model = mock(ChatModel.class);
         when(factory.getIngestionClient(any(User.class))).thenReturn(model);
-        String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(draft);
-        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class)))
-                .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(json)))));
+        when(model.call(any(org.springframework.ai.chat.prompt.Prompt.class))).thenReturn(chatResponse(draft));
         return new SkillTreeAiGenerator(factory);
+    }
+
+    private ChatResponse chatResponse(SkillTreeAiGenerator.GeneratedUnit draft) throws Exception {
+        String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(draft);
+        return new ChatResponse(List.of(new Generation(new AssistantMessage(json))));
     }
 
     private List<SkillTreeAiGenerator.GeneratedQuestion> questions() {

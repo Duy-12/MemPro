@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class SkillTreeAiGenerator {
 
     private static final int MAX_CHUNK_CHARACTERS = 16_000;
+    private static final int MAX_GENERATION_ATTEMPTS = 2;
     private static final Set<String> QUESTION_TYPES =
             Set.of("FLASHCARD", "MCQ", "CLOZE", "FEYNMAN_SHORT");
     private static final Set<Integer> DIFFICULTY_LEVELS = Set.of(1, 2, 3);
@@ -57,7 +58,7 @@ public class SkillTreeAiGenerator {
             int minimumNewNodes = mode == IngestionMode.APPEND_NEW_UNITS
                     ? 3
                     : Math.max(0, 3 - plannedNodeCount);
-            GeneratedUnit draft = normalizeDraft(generateChunk(
+            GeneratedUnit draft = generateValidatedChunk(
                     chunks.get(index),
                     mode,
                     targetUnitId,
@@ -65,15 +66,9 @@ public class SkillTreeAiGenerator {
                     plannedTargetTitles,
                     minimumNewNodes,
                     remainingCapacity,
-                    user));
-            validateDraft(
-                    draft,
-                    mode,
                     targetNodeIds,
-                    plannedTargetTitles,
                     allTargetTitles,
-                    remainingCapacity,
-                    minimumNewNodes);
+                    user);
             plannedNodeCount += draft.lessons().size();
             if (mode == IngestionMode.MERGE_INTO_UNIT) {
                 for (GeneratedLesson lesson : draft.lessons()) {
@@ -140,6 +135,7 @@ public class SkillTreeAiGenerator {
             Set<String> plannedTargetTitles,
             int minimumNewNodes,
             int maximumNewNodes,
+            String validationFeedback,
             User user) {
         String systemPrompt = """
                 You are an expert university tutor creating a Duolingo-style learning path.
@@ -161,7 +157,8 @@ public class SkillTreeAiGenerator {
                 existingTargetNodes,
                 plannedTargetTitles,
                 minimumNewNodes,
-                maximumNewNodes);
+                maximumNewNodes,
+                validationFeedback);
 
         GeneratedUnit generated = ChatClient.create(aiClientFactory.getIngestionClient(user))
                 .prompt()
@@ -186,7 +183,8 @@ public class SkillTreeAiGenerator {
             List<LessonNode> existingTargetNodes,
             Set<String> plannedTargetTitles,
             int minimumNewNodes,
-            int maximumNewNodes) {
+            int maximumNewNodes,
+            String validationFeedback) {
         StringBuilder prompt = new StringBuilder(1_000 + sourceChunk.length());
         prompt.append("Ingestion mode: ").append(mode).append('\n');
         if (mode == IngestionMode.APPEND_NEW_UNITS) {
@@ -196,7 +194,8 @@ public class SkillTreeAiGenerator {
         } else {
             prompt.append("Merge into target Unit ").append(targetUnitId).append(". ")
                     .append("Create between ").append(minimumNewNodes).append(" and ")
-                    .append(maximumNewNodes).append(" new lesson nodes; do not exceed five total nodes ")
+                    .append(maximumNewNodes).append(" new lesson nodes; HARD LIMIT: return no more than ")
+                    .append(maximumNewNodes).append(" lesson objects and do not exceed five total nodes ")
                     .append("in the target Unit. If no new nodes are requested or useful, add question sets ")
                     .append("to the supplied existing node IDs. Question additions must only target those IDs.\n")
                     .append("Existing target nodes:\n");
@@ -214,10 +213,57 @@ public class SkillTreeAiGenerator {
                 .append("Each question has questionType, difficultyLevel, promptMarkdown, optionsJson, ")
                 .append("correctAnswer, explanationMarkdown. Each question addition has targetNodeId ")
                 .append("for an existing node OR targetNodeTitle for a previously generated node, and questions[].\n")
+                .append(validationFeedback == null
+                        ? ""
+                        : "Your previous draft was rejected: " + validationFeedback
+                                + " Regenerate it from scratch and obey all constraints exactly.\n")
                 .append("Source chunk follows:\n--- SOURCE START ---\n")
                 .append(sourceChunk)
                 .append("\n--- SOURCE END ---");
         return prompt.toString();
+    }
+
+    private GeneratedUnit generateValidatedChunk(
+            String sourceChunk,
+            IngestionMode mode,
+            UUID targetUnitId,
+            List<LessonNode> existingTargetNodes,
+            Set<String> plannedTargetTitles,
+            int minimumNewNodes,
+            int remainingCapacity,
+            Set<UUID> existingNodeIds,
+            Set<String> allTargetTitles,
+            User user) {
+        String validationFeedback = null;
+        for (int attempt = 1; attempt <= MAX_GENERATION_ATTEMPTS; attempt++) {
+            try {
+                GeneratedUnit draft = normalizeDraft(generateChunk(
+                        sourceChunk,
+                        mode,
+                        targetUnitId,
+                        existingTargetNodes,
+                        plannedTargetTitles,
+                        minimumNewNodes,
+                        remainingCapacity,
+                        validationFeedback,
+                        user));
+                validateDraft(
+                        draft,
+                        mode,
+                        existingNodeIds,
+                        plannedTargetTitles,
+                        allTargetTitles,
+                        remainingCapacity,
+                        minimumNewNodes);
+                return draft;
+            } catch (IllegalArgumentException exception) {
+                if (attempt == MAX_GENERATION_ATTEMPTS) {
+                    throw exception;
+                }
+                validationFeedback = exception.getMessage();
+            }
+        }
+        throw new IllegalStateException("Skill Tree generation ended without a validated draft.");
     }
 
     /**

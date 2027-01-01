@@ -1,6 +1,6 @@
 # AGENTS.md — QUY TẮC BẮT BUỘC CHO MỌI AI AGENT
 
-> **LƯU Ý QUAN TRỌNG:** Mọi AI model / Coding Agent khi tham gia vào dự án **EduPath AI (MemPro)** đều **BẮT BUỘC** phải đọc kỹ file này và file `docs/PROGRESS_LOG.md` trước khi thực hiện bất kỳ thay đổi mã nguồn nào.
+> **LƯU Ý QUAN TRỌNG:** Mọi AI model / Coding Agent khi tham gia vào dự án **EduPath AI** đều **BẮT BUỘC** phải đọc kỹ file này và file `docs/PROGRESS_LOG.md` trước khi thực hiện bất kỳ thay đổi mã nguồn nào.
 
 ---
 "Quy tắc tiết kiệm Token" bắt buộc dùng diff/patch khi sửa file cũ, không xuất lại toàn bộ file lớn, và chia nhỏ tác vụ gọi Spring AI theo từng chunk/node thay vì gửi toàn bộ tài liệu một lần.

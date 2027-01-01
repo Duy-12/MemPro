@@ -4,7 +4,18 @@
 
 ---
 
-## 📍 TRẠNG THÁI HIỆN TẠI (CURRENT SNAPSHOT)
+## 📍 TRẠNG THÁI HIỆN TẠI — CẬP NHẬT 2027-01-01
+
+- Gói 3 backend, Gói 4 frontend và các thay đổi hardening/i18n đã được merge vào `main`. Các commit merge chính của Gói 3/4 là `0ca43f1` và `235791b`; các thay đổi tiếp theo vào qua PR #3–#6.
+- Kiểm thử trên checkout hiện tại: backend `mvn -B test` **102/102 pass**; frontend `npm ci` và `npm run build` thành công; `docker compose config` hợp lệ. Frontend build cảnh báo bundle JavaScript vượt 500 kB.
+- Sửa trong lượt kiểm thử này: `RequiredSecretsConfigTest` chuẩn hóa CRLF để chạy được trên Windows và kiểm tra mapping PostgreSQL `127.0.0.1:5433:5432`.
+- `docker compose up --build -d` đã build và khởi động stack. Frontend/backend trả HTTP 200, PostgreSQL healthy, MinIO liveness HTTP 200, Flyway đã áp dụng tới V2. Smoke test đăng ký/đăng nhập/JWT profile và course create/list/skill-tree/delete đều đạt; dữ liệu tài khoản test đã được dọn.
+- **Ollama E2E (2027-01-01):** dùng PDF tổng hợp, route user tới local `qwen3:8b`, không gọi Cloud AI. APPEND hoàn tất: SSE `10 -> 35 -> 85 -> 100`, tạo 1 Unit/4 nodes. MERGE lần đầu bị model vượt capacity và validator từ chối; đã thêm 1 lần yêu cầu model sửa structured output có giới hạn, bổ sung unit test. MERGE chạy lại hoàn tất: SSE kết thúc `COMPLETED`, giữ 3 nodes và thêm 6 câu hỏi. PDF tổng hợp **1,049,386 bytes** upload qua frontend/Nginx và xử lý tới `COMPLETED`. Ngày 2027-01-01 cài `qwen2.5vl:7b` local; PDF tổng hợp có hình raster và công thức được OCR bằng Vision, Markdown lưu có delimiter LaTeX, sinh 1 Unit/3 nodes/12 questions, SSE terminal `COMPLETED`. Tài khoản và dữ liệu test đã được dọn; không gọi Cloud AI.
+- **Trạng thái nghiệm thu:** Duy đã duyệt đợt sửa lỗi/kiểm thử/đổi thương hiệu được ghi tại Approved Log ngày 2027-01-01; trạng thái này không đồng nghĩa toàn bộ backlog sản phẩm đã hoàn tất.
+- Việc còn thiếu: E2E đầy đủ; endpoint quên mật khẩu/OTP; điểm phần trăm Feynman. Nợ kỹ thuật gồm UTC streak, race condition learning, phục hồi document kẹt `PROCESSING`, timeout/quota AI, SSRF DNS rebinding, SSE heartbeat/capacity và resume session.
+- **Bước tiếp theo:** kiểm tra UI học tập/i18n và rà soát các nợ kỹ thuật theo ưu tiên. Không gọi Cloud AI nếu chưa được cho phép.
+
+## 📦 SNAPSHOT CŨ (lưu tham chiếu; trạng thái branch bên dưới đã lỗi thời)
 
 - **Giai đoạn hiện tại:** Gói 4 frontend — đã triển khai đủ 13 màn hình theo bộ Stitch `docs/stitch-export/` trên branch `feat/frontend-stitch` (tạo từ `feat/goi3-learning-engine`), **chờ Duy kiểm tra & duyệt** (chưa ghi `[APPROVED]`). Gói 3 backend trên branch `feat/goi3-learning-engine` cũng vẫn chờ duyệt/merge vào `main` trước.
 - **Trạng thái build:** Backend Gói 3: thêm 31 test mới, sandbox đạt 63/70 pass (7 error môi trường DNS/TCP đã biết — cần chạy lại `mvn -f backend/pom.xml test` trên máy local xác nhận 70/70). Frontend Gói 4: `npm run build` (`tsc -b && vite build`) xanh trong sandbox Muse.
@@ -21,6 +32,17 @@
 ---
 
 ## ✅ LỊCH SỬ CÁC HẠNG MỤC ĐÃ DUYỆT (APPROVED LOG)
+
+### [2027-01-01 13:41] — Sửa lỗi sinh MERGE, xác minh Ollama E2E và chuẩn hóa thương hiệu
+- **Thực hiện bởi:** Coding Agent (Copilot SDK)
+- **Trạng thái:** `[APPROVED]` — Duy xác nhận ngày 2027-01-01.
+- **Chi tiết công việc:**
+  - Sửa kiểm thử cấu hình trên Windows: chuẩn hóa CRLF và kiểm tra đúng PostgreSQL host port `5433`.
+  - Thêm một lần retry có giới hạn cho draft Skill Tree không hợp lệ, gửi lỗi validation vào prompt và vẫn từ chối nếu lần retry thất bại; bổ sung regression test MERGE vượt capacity.
+  - Backend `mvn -B test`: **102/102 pass**; frontend build và `docker compose config` đạt.
+  - E2E bằng Ollama local, không gọi Cloud AI: APPEND, MERGE, PDF 1,049,386 bytes qua Nginx, và Vision PDF có hình/công thức (OCR có LaTeX, 1 Unit/3 nodes/12 questions, SSE `COMPLETED`) đều đạt. Tài khoản/dữ liệu test đã dọn.
+  - Chuẩn hóa tên hiển thị thành `EduPath AI`; quét lại không còn tên cũ trong nội dung dự án.
+- **Files chính:** `AGENT.md`, `PROGRESS_LOG.md`, `backend/src/main/java/com/duy/edupath/ingestion/SkillTreeAiGenerator.java`, `backend/src/test/java/com/duy/edupath/config/RequiredSecretsConfigTest.java`, `backend/src/test/java/com/duy/edupath/ingestion/SkillTreeAiGeneratorTest.java`, `docs/PROGRESS_LOG.md`, `docs/learning/enterprise-practices.md`.
 
 ### [2026-12-30 10:58] — Tách biệt Hybrid AI Routing, Fix MinIO/SSE & Kiểm thử E2E Gói 2
 - **Thực hiện bởi:** Gemini Helium (Coding Agent)
